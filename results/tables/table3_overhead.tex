@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\caption{Communication and training-overhead sensitivity to the aggregation interval $\tau$ in the default throughput-oriented setting. The best results are shown in bold; second-best are underlined.}\label{tab:overhead}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Configuration & \# Aggregations & UL Comm. (MB) & DL Comm. (MB) & Total Comm. (MB) & Train Time (s) & Utility \\
+\midrule
+Meta-DQN (adaptive) & $20.6\,\pm\,4.1$ & $79.7\,\pm\,15.7$ & $79.5\,\pm\,15.7$ & $159.2\,\pm\,31.5$ & $138.3\,\pm\,7.4$ & $0.337\,\pm\,0.130$ \\
+\midrule
+$\tau = 1$ & $100$ & $386.2\,\pm\,0.0$ & $385.9\,\pm\,0.0$ & $772.1\,\pm\,0.0$ & $170.0\,\pm\,42.7$ & $0.261\,\pm\,0.043$ \\
+$\tau = 2$ & $50$ & $193.2\,\pm\,0.0$ & $193.0\,\pm\,0.0$ & $386.2\,\pm\,0.0$ & $157.3\,\pm\,7.5$ & \textbf{\boldmath $0.373\,\pm\,0.128$} \\
+$\tau = 4$ & $25$ & $96.7\,\pm\,0.0$ & $96.5\,\pm\,0.0$ & $193.2\,\pm\,0.0$ & \underline{$120.6\,\pm\,41.1$} & $0.344\,\pm\,0.123$ \\
+$\tau = 8$ & \underline{$12$} & \underline{$46.5\,\pm\,0.0$} & \underline{$46.3\,\pm\,0.0$} & \underline{$92.9\,\pm\,0.0$} & $128.6\,\pm\,6.8$ & $0.315\,\pm\,0.079$ \\
+$\tau = 16$ & \textbf{\boldmath $6$} & \textbf{\boldmath $23.4\,\pm\,0.0$} & \textbf{\boldmath $23.2\,\pm\,0.0$} & \textbf{\boldmath $46.5\,\pm\,0.0$} & \textbf{\boldmath $89.2\,\pm\,36.4$} & \underline{$0.345\,\pm\,0.132$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

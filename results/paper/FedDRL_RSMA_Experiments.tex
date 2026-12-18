@@ -1,0 +1,65 @@
+\documentclass[sigconf]{acmart}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\title{Experimental Results: AoI-Aware Federated DRL for Joint Hybrid Beamforming and Rate-Splitting Resource Allocation in 6G Vehicular Networks}
+\author{Reconstructed in WSDM Experiment Format}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Experimental Setup}
+All experiments run over 5 random seeds (42--46), reporting mean $\pm$ 95\% confidence intervals (two-sided Student-$t$).
+Default scenario: $N=32$ antennas, $N_{\mathrm{RF}}=4$ RF chains, $f_c=28$ GHz, $100$ MHz across 9 RBs (6 data, 3 reserved),
+$K_U=4$ uRLLC and $K_E=4$ eMBB vehicles at $v \in [30,120]$ km/h, 8 mini-slots of $0.125$ ms per frame.
+Normalization anchors and 16-component CSI PCA are fitted exclusively on training calibration rollouts and frozen for validation/test.
+
+\section{Performance Comparison}
+\input{tables/table1_main_comparison.tex}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig1.pdf}
+\caption{Validation convergence on the default scenario (mean $\pm$ 95\% CI).}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig2.pdf}
+\caption{Performance comparison across operating points (mean $\pm$ 95\% CI).}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig3.pdf}
+\caption{Normalized multi-metric radar and operating-point sweep.}
+\end{figure*}
+
+\section{Ablation Studies}
+\input{tables/table2_ablation.tex}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig4.pdf}
+\caption{Ablation study and aggregation-interval sensitivity.}
+\end{figure*}
+
+\section{Parameter Sensitivity Studies}
+\input{tables/table3_overhead.tex}
+\input{tables/table4_operating_points.tex}
+
+\section{Robustness and Scalability}
+\input{tables/table5_robustness.tex}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig5.pdf}
+\caption{Robustness across $K \in \{6,8,12\}$ and speeds up to 140 km/h.}
+\end{figure*}
+
+\section{Qualitative Policy Analysis}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig6.pdf}
+\caption{Learned scheduling, power allocation, uRLLC AoI, and Meta-DQN adaptive $\tau$ trajectories.}
+\end{figure*}
+
+\section{Discussion and Limitations}
+All parameters absent from Sections III--V of the source draft are exposed in \texttt{config.yaml} as [ASSUMPTION] choices
+(see \texttt{REPORT.md}). All 29 equation/constraint checks pass, and all 330 runs completed on the school server with zero errors.
+
+\end{document}

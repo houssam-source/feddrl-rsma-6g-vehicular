@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\caption{Ablation study of FedDRL-RSMA components in the default scenario across operating points. The best results are shown in bold; second-best are underlined.}\label{tab:ablation}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccccc}
+\toprule
+\multirow{2}{*}{Variant} & \multicolumn{4}{c}{Throughput-oriented} & \multicolumn{4}{c}{Energy-oriented} & \multicolumn{4}{c}{Freshness-oriented} \\
+\cmidrule(l){2-5} \cmidrule(l){6-9} \cmidrule(l){10-13}
+ & Utility & SE (bps/Hz) & EE (Mbit/J) & AoI (slots) & Utility & SE (bps/Hz) & EE (Mbit/J) & AoI (slots) & Utility & SE (bps/Hz) & EE (Mbit/J) & AoI (slots) \\
+\midrule
+w/o Meta-DQN (fixed tau=1) & $0.261\,\pm\,0.043$ & $2.781\,\pm\,0.612$ & $34.79\,\pm\,7.65$ & $4.01\,\pm\,3.08$ & $0.395\,\pm\,0.092$ & \underline{$3.318\,\pm\,0.314$} & \underline{$36.27\,\pm\,3.43$} & $4.68\,\pm\,2.33$ & $0.126\,\pm\,0.159$ & $2.799\,\pm\,0.755$ & $33.72\,\pm\,6.62$ & \underline{$1.97\,\pm\,1.13$} \\
+w/o Meta-DQN (fixed tau=4) & $0.344\,\pm\,0.123$ & $2.952\,\pm\,0.778$ & $34.52\,\pm\,6.03$ & \underline{$2.24\,\pm\,0.80$} & $0.305\,\pm\,0.131$ & $2.537\,\pm\,0.579$ & $29.83\,\pm\,4.43$ & $4.16\,\pm\,1.88$ & $0.126\,\pm\,0.074$ & $3.016\,\pm\,0.318$ & $33.87\,\pm\,2.98$ & $2.16\,\pm\,0.75$ \\
+w/o Meta-DQN (fixed tau=16) & \underline{$0.345\,\pm\,0.132$} & $2.953\,\pm\,0.518$ & $33.84\,\pm\,3.39$ & \textbf{\boldmath $2.21\,\pm\,0.45$} & \underline{$0.434\,\pm\,0.102$} & $3.137\,\pm\,0.340$ & $36.19\,\pm\,4.57$ & $2.80\,\pm\,0.64$ & $0.116\,\pm\,0.034$ & $2.852\,\pm\,0.688$ & $32.22\,\pm\,6.31$ & $2.04\,\pm\,0.48$ \\
+w/o RSMA (NOMA) & \textbf{\boldmath $0.400\,\pm\,0.069$} & \textbf{\boldmath $3.608\,\pm\,0.294$} & \textbf{\boldmath $41.73\,\pm\,1.88$} & $3.22\,\pm\,2.45$ & \textbf{\boldmath $0.480\,\pm\,0.113$} & \textbf{\boldmath $3.392\,\pm\,0.263$} & \textbf{\boldmath $38.72\,\pm\,1.25$} & \underline{$2.58\,\pm\,0.98$} & $0.129\,\pm\,0.065$ & \textbf{\boldmath $3.193\,\pm\,0.362$} & \textbf{\boldmath $38.54\,\pm\,2.12$} & $2.34\,\pm\,0.29$ \\
+w/ Full-Model FL & $0.335\,\pm\,0.148$ & $3.069\,\pm\,0.857$ & $35.10\,\pm\,7.43$ & $2.83\,\pm\,2.23$ & $0.373\,\pm\,0.119$ & $2.955\,\pm\,0.551$ & $33.09\,\pm\,4.85$ & $3.68\,\pm\,1.41$ & \underline{$0.136\,\pm\,0.065$} & $3.005\,\pm\,0.488$ & $33.59\,\pm\,3.39$ & $2.01\,\pm\,0.72$ \\
+w/ Centralized Agent & $0.240\,\pm\,0.121$ & $2.651\,\pm\,0.303$ & $33.17\,\pm\,3.79$ & $4.07\,\pm\,2.07$ & $0.367\,\pm\,0.143$ & $2.813\,\pm\,0.617$ & $33.25\,\pm\,6.03$ & $3.62\,\pm\,1.33$ & $0.080\,\pm\,0.138$ & $3.086\,\pm\,0.397$ & \underline{$35.50\,\pm\,2.56$} & $2.80\,\pm\,1.55$ \\
+w/ Round-Robin Heuristic & $0.108\,\pm\,0.042$ & $1.465\,\pm\,0.028$ & $14.98\,\pm\,0.29$ & $2.25\,\pm\,0.00$ & $0.137\,\pm\,0.041$ & $1.465\,\pm\,0.028$ & $14.98\,\pm\,0.29$ & \textbf{\boldmath $2.25\,\pm\,0.00$} & $-0.027\,\pm\,0.038$ & $1.465\,\pm\,0.028$ & $14.98\,\pm\,0.29$ & $2.25\,\pm\,0.00$ \\
+\midrule
+Full FedDRL-RSMA & $0.337\,\pm\,0.130$ & \underline{$3.192\,\pm\,0.563$} & \underline{$37.10\,\pm\,5.39$} & $3.21\,\pm\,1.49$ & $0.396\,\pm\,0.047$ & $2.936\,\pm\,0.644$ & $34.50\,\pm\,4.99$ & $2.98\,\pm\,1.31$ & \textbf{\boldmath $0.200\,\pm\,0.038$} & \underline{$3.104\,\pm\,0.368$} & $35.36\,\pm\,2.41$ & \textbf{\boldmath $1.45\,\pm\,0.47$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

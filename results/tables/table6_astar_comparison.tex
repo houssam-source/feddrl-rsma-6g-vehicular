@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\caption{Paper result vs. A* controllers (5 seeds, mean $\pm$ 95% CI) in the default scenario. $A^*$: best-first search over the Stage-1 scheduling tree with the learned DQN $Q$ as heuristic and Eq. (44) terminal reward; belief: belief-expected AoI scoring; $d=2$: 2-slot delayed AoI feedback. The best results are shown in bold; second-best are underlined.}\label{tab:astar_comparison}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccccccccccc}
+\toprule
+\multirow{2}{*}{Controller} & \multicolumn{6}{c}{Throughput-oriented} & \multicolumn{6}{c}{Energy-oriented} & \multicolumn{6}{c}{Freshness-oriented} \\
+\cmidrule(l){2-7} \cmidrule(l){8-13} \cmidrule(l){14-19}
+ & Utility & SE (bps/Hz) & EE (Mbit/J) & AoI (slots) & QoS Viol. (\%) & Decision (ms/slot) & Utility & SE (bps/Hz) & EE (Mbit/J) & AoI (slots) & QoS Viol. (\%) & Decision (ms/slot) & Utility & SE (bps/Hz) & EE (Mbit/J) & AoI (slots) & QoS Viol. (\%) & Decision (ms/slot) \\
+\midrule
+FedDRL-RSMA (paper greedy) & $0.337\,\pm\,0.130$ & $3.192\,\pm\,0.563$ & $37.10\,\pm\,5.39$ & $3.21\,\pm\,1.49$ & $5.0\,\pm\,7.4$ & \textbf{\boldmath $2.30\,\pm\,0.16$} & $0.396\,\pm\,0.047$ & $2.936\,\pm\,0.644$ & $34.50\,\pm\,4.99$ & $2.98\,\pm\,1.31$ & $4.2\,\pm\,5.6$ & \textbf{\boldmath $2.18\,\pm\,0.22$} & \textbf{\boldmath $0.200\,\pm\,0.038$} & \textbf{\boldmath $3.104\,\pm\,0.368$} & \textbf{\boldmath $35.36\,\pm\,2.41$} & \textbf{\boldmath $1.45\,\pm\,0.47$} & $5.5\,\pm\,4.9$ & \textbf{\boldmath $2.37\,\pm\,0.11$} \\
+FedDRL-RSMA + \$A\textasciicircum{}*\$ & \underline{$0.465\,\pm\,0.171$} & \textbf{\boldmath $3.643\,\pm\,0.710$} & \textbf{\boldmath $42.23\,\pm\,5.89$} & \underline{$1.83\,\pm\,0.71$} & \underline{$0.6\,\pm\,0.7$} & $41.41\,\pm\,1.22$ & \underline{$0.570\,\pm\,0.085$} & \underline{$3.750\,\pm\,0.594$} & \underline{$44.17\,\pm\,3.43$} & \textbf{\boldmath $1.94\,\pm\,1.35$} & \textbf{\boldmath $0.2\,\pm\,0.2$} & $41.02\,\pm\,0.57$ & $0.096\,\pm\,0.108$ & $2.894\,\pm\,0.285$ & $33.04\,\pm\,2.82$ & $2.35\,\pm\,0.92$ & \textbf{\boldmath $0.0\,\pm\,0.1$} & $41.69\,\pm\,0.56$ \\
+FedDRL-RSMA + \$A\textasciicircum{}*\$ (belief) & $0.428\,\pm\,0.166$ & $3.635\,\pm\,0.774$ & $42.12\,\pm\,6.70$ & $2.63\,\pm\,1.37$ & \textbf{\boldmath $0.5\,\pm\,0.7$} & $41.05\,\pm\,1.09$ & $0.562\,\pm\,0.086$ & $3.744\,\pm\,0.623$ & $44.09\,\pm\,3.91$ & $2.15\,\pm\,1.44$ & $0.2\,\pm\,0.2$ & $40.74\,\pm\,1.31$ & $0.033\,\pm\,0.147$ & \underline{$2.955\,\pm\,0.268$} & \underline{$33.72\,\pm\,2.42$} & $3.23\,\pm\,1.38$ & \underline{$0.0\,\pm\,0.1$} & $41.25\,\pm\,0.55$ \\
+\midrule
+FedDRL-RSMA + \$A\textasciicircum{}*\$ (\$d=2\$) & \textbf{\boldmath $0.465\,\pm\,0.169$} & \underline{$3.636\,\pm\,0.739$} & \underline{$42.14\,\pm\,6.27$} & \textbf{\boldmath $1.81\,\pm\,0.62$} & $0.6\,\pm\,0.9$ & \underline{$39.22\,\pm\,4.87$} & \textbf{\boldmath $0.571\,\pm\,0.086$} & \textbf{\boldmath $3.768\,\pm\,0.600$} & \textbf{\boldmath $44.37\,\pm\,3.33$} & \underline{$2.01\,\pm\,1.40$} & \underline{$0.2\,\pm\,0.3$} & \underline{$40.38\,\pm\,0.95$} & \underline{$0.112\,\pm\,0.092$} & $2.937\,\pm\,0.292$ & $33.52\,\pm\,2.69$ & \underline{$2.19\,\pm\,0.67$} & $0.1\,\pm\,0.1$ & \underline{$40.20\,\pm\,0.82$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,13 @@
+{
+  "anchors": {
+    "R_min": 0.26403733098348486,
+    "R_max": 5.110428830744519,
+    "eta_min": 3392986.2586699734,
+    "eta_max": 55482184.277190074,
+    "delta_min": 1.3333333333333333,
+    "delta_max": 8.0,
+    "se_definition": "bandwidth_normalized"
+  },
+  "n_samples": 256,
+  "split": "train_calibration"
+}

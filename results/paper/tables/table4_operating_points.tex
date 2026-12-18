@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\caption{Operating-point weight sweep $(w_{\mathrm{SE}}, w_{\mathrm{EE}}, w_{\mathrm{AoI}})$ in the default scenario. The best results are shown in bold; second-best are underlined.}\label{tab:operating_points}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\multirow{2}{*}{Operating Point} & \multirow{2}{*}{Weights $(w_{\mathrm{SE}}, w_{\mathrm{EE}}, w_{\mathrm{AoI}})$} & \multicolumn{4}{c}{FedDRL-RSMA} & \multicolumn{1}{c}{FedDRL-NOMA} & \multicolumn{1}{c}{Heuristic} \\
+\cmidrule(l){3-6} \cmidrule(lr){7-7} \cmidrule(lr){8-8}
+ &  & SE (bps/Hz) & EE (Mbit/J) & AoI (slots) & Utility & Utility & Utility \\
+\midrule
+Throughput-oriented & $(0.5, 0.2, 0.3)$ & \underline{$3.018\,\pm\,0.306$} & \textbf{\boldmath $35.19\,\pm\,2.05$} & \textbf{\boldmath $2.01\,\pm\,0.96$} & \textbf{\boldmath $0.369\,\pm\,0.054$} & \underline{$0.400\,\pm\,0.069$} & \underline{$0.108\,\pm\,0.042$} \\
+Energy-oriented & $(0.2, 0.6, 0.2)$ & $2.858\,\pm\,0.557$ & $32.55\,\pm\,4.61$ & $3.59\,\pm\,1.50$ & \underline{$0.363\,\pm\,0.096$} & \textbf{\boldmath $0.480\,\pm\,0.113$} & \textbf{\boldmath $0.137\,\pm\,0.041$} \\
+Freshness-oriented & $(0.2, 0.2, 0.6)$ & \textbf{\boldmath $3.027\,\pm\,0.282$} & \underline{$34.60\,\pm\,1.91$} & \underline{$2.42\,\pm\,0.66$} & $0.105\,\pm\,0.087$ & $0.129\,\pm\,0.065$ & $-0.027\,\pm\,0.038$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

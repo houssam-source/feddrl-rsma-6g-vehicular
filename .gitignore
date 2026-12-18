@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.tmp_papers/
+results/logs/
+results/paper/_preview*/
+results_smoke/
+*.tmp
+.ipynb_checkpoints/

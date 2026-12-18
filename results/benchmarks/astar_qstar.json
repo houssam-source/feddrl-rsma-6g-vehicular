@@ -1,0 +1,37 @@
+{
+  "greedy": {
+    "utility": 0.3663144249480867,
+    "SE": 2.6502457658618668,
+    "EE": 33157379.3930842,
+    "mean_aoi": 1.666796875,
+    "qos_viol_rate": 0.001405283867341203,
+    "decision_ms_mean": 1.7045468750438886,
+    "decision_ms_p95": 2.1578650113951876,
+    "decision_ms_max": 3.4220999950775877
+  },
+  "astar": {
+    "utility": 0.4966195242881035,
+    "SE": 3.2466496150243187,
+    "EE": 40619843.82347675,
+    "mean_aoi": 1.00234375,
+    "qos_viol_rate": 0.0012846865364850976,
+    "decision_ms_mean": 29.58101890631042,
+    "decision_ms_p95": 42.449164998834014,
+    "decision_ms_max": 63.925200010999106
+  },
+  "astar_nodes_expanded_sample": [
+    25,
+    25,
+    25,
+    25,
+    25
+  ],
+  "space": {
+    "dqn_state_dim": 89,
+    "n_dqn_actions": 49,
+    "max_assignments_per_slot": 18,
+    "ddpg_action_dim": 231,
+    "decision_interval_ms": 0.125,
+    "train_time_s_seed42": 61.24084800000128
+  }
+}

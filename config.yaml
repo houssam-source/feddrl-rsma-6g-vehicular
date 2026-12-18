@@ -1,0 +1,243 @@
+# =============================================================================
+# FedDRL-RSMA for 6G Vehicular Networks - Experiment Configuration
+# Source: Piran, "AoI-Aware Federated DRL for Joint Hybrid Beamforming and
+#         Rate-Splitting Resource Allocation in 6G Vehicular Networks"
+# Every parameter not specified in the paper is marked [ASSUMPTION].
+# =============================================================================
+
+seed_list: [42, 43, 44, 45, 46]          # [ASSUMPTION] >= 5 random seeds
+
+# ---------------------------------------------------------------------------
+# 1. System Model (Section III)
+# ---------------------------------------------------------------------------
+system:
+  N_antennas: 32                         # N = 32 BS antennas (paper)
+  N_RF: 4                                # [ASSUMPTION] RF chains
+  carrier_freq_hz: 28.0e+9               # f_c = 28 GHz (paper)
+  total_bandwidth_hz: 100.0e+6           # 100 MHz total bandwidth (paper)
+  n_rb_total: 9                          # 9 RBs total (paper)
+  n_rb_reserved: 3                       # 3 RBs reserved for pilots/control/sync (paper)
+  # [ASSUMPTION] Bandwidth per data RB: "total_over_all_rbs" -> B_b = 100 MHz / 9
+  #              ("total_over_data_rbs" -> B_b = 100 MHz / 6)
+  rb_bandwidth_mode: "total_over_all_rbs"
+  frame_duration_s: 1.0e-3               # 1 ms frame (paper)
+  mini_slots_per_frame: 8                # 8 mini-slots per frame (paper)
+  mini_slot_duration_s: 0.125e-3         # T_m = 0.125 ms (paper)
+  decision_interval: "mini_slot"         # Scheduling/AoI decision interval t = 1 mini-slot
+  embb_hold_frame: false                 # [ASSUMPTION] false = eMBB can be scheduled each mini-slot
+  n_urllc: 4                             # K_U = 4 (paper default)
+  n_embb: 4                              # K_E = 4 (paper default)
+  max_speed_kmh: 120.0                   # Normalization scale for speed state
+
+# ---------------------------------------------------------------------------
+# 1.2 Time-Varying mmWave Channel (Section III-B)
+# ---------------------------------------------------------------------------
+channel:
+  L_paths: 3                             # L = 3 paths: 1 LOS + 2 scattered (paper)
+  path_loss_exponent: 2.5                # [ASSUMPTION] alpha_PL = 2.5
+  shadowing_std_db: 4.0                  # [ASSUMPTION] xi ~ N(0, 4 dB) interpreted as std = 4 dB
+  r0_m: 50.0                             # [ASSUMPTION] r_0 = 50 m reference distance
+  # [ASSUMPTION] "free_space_at_r0": beta_0 = (c0/(4*pi*f_c*r0))^2 (consistent 1m-referenced FSPL
+  #              extrapolated to r0=50m so SNR stays in the active FBL/RSMA regime ~15-40 dB).
+  #              "free_space_1m": literal (c0/(4*pi*f_c*1m))^2 used directly in (r_k/r0)^(-alpha_PL).
+  beta0_mode: "free_space_at_r0"
+  beta0_override: null                   # Set numeric value to override beta_0
+  shadowing_ar1: 0.95                    # [ASSUMPTION] Quasi-static AR(1) correlation of shadowing per mini-slot
+  speed_min_kmh: 30.0                    # [ASSUMPTION] v_k ~ U[30, 120] km/h
+  speed_max_kmh: 120.0                   # [ASSUMPTION] fixed per episode
+  road_half_length_m: 150.0              # [ASSUMPTION] Initial longitudinal offset ~ U[-150, 150] m
+  lateral_offset_min_m: 10.0             # [ASSUMPTION] Closest-approach distance lower bound
+  lateral_offset_max_m: 40.0             # [ASSUMPTION] Closest-approach distance upper bound
+  wrap_trajectory: true                  # [ASSUMPTION] Wrap road position to keep r_k in range
+  scattered_angle_spread_deg: 30.0       # [ASSUMPTION] Scattered AODs = LOS AOD + U[-30, 30] deg
+  los_rician_k: 0.0                      # [ASSUMPTION] 0 -> alpha ~ CN(0,1) for all paths (paper Eq. 3)
+  noise_temperature_k: 290.0             # [ASSUMPTION] Thermal noise temperature
+  noise_figure_db: 7.0                   # [ASSUMPTION] Receiver noise figure
+
+# ---------------------------------------------------------------------------
+# 1.3-1.4 Hybrid Beamforming & RSMA Physical Layer (Sections III-C, III-D)
+# ---------------------------------------------------------------------------
+phy:
+  rzf_regularization: 1.0e-3             # [ASSUMPTION] mu = 10^-3 (Eq. 13)
+  p_max_dbm: 30.0                        # [ASSUMPTION] P_max = 30 dBm = 1 W
+  sic_residual_fraction: 0.0             # [ASSUMPTION] 0 = ideal one-stage SIC (Eqs. 18-19)
+  noma_sic_order: "ascending_gain"       # [ASSUMPTION] Weak-to-strong SIC ordering by |h^H w|^2
+
+# ---------------------------------------------------------------------------
+# 1.5 Finite-Blocklength Rates (Section III-E)
+# ---------------------------------------------------------------------------
+fbl:
+  # [ASSUMPTION] Mapping rule: n_{k,b}^p = floor(B_b / delta_f) * N_sym * mini_slots * (1 - overhead)
+  subcarrier_spacing_hz: 120.0e+3        # [ASSUMPTION] 5G NR FR2 numerology mu=3 (slot = 0.125 ms)
+  ofdm_symbols_per_mini_slot: 14         # [ASSUMPTION] 14 OFDM symbols per 0.125 ms NR slot
+  overhead_fraction: 0.0                 # [ASSUMPTION] Extra guard/pilot overhead fraction
+  mini_slots_per_decision_urllc: 1       # [ASSUMPTION] 1 mini-slot blocklength per scheduling decision
+  mini_slots_per_decision_embb: 8        # [ASSUMPTION] eMBB may span full frame (8 mini-slots)
+  epsilon_urllc: 1.0e-5                  # [ASSUMPTION] uRLLC decoding-error target eps = 10^-5
+  epsilon_embb: 1.0e-3                   # [ASSUMPTION] eMBB FBL target when sharing common codeword
+  common_embb_shannon: true              # [ASSUMPTION] Shannon for eMBB-only common stream; FBL if uRLLC present
+
+# ---------------------------------------------------------------------------
+# 1.6-1.7 AoI and Power Consumption (Sections III-F, III-G)
+# ---------------------------------------------------------------------------
+aoi:
+  delta_clip: 20                         # [ASSUMPTION] AoI state clipping threshold Delta_clip (mini-slots)
+  initial_aoi_max: 5                     # [ASSUMPTION] Initial AoI ~ U{1..5} at episode start
+
+power:
+  eta_pa: 0.4                            # [ASSUMPTION] PA efficiency
+  p_rf_w: 0.3                            # [ASSUMPTION] 300 mW per RF chain
+  p_ps_w: 0.04                           # [ASSUMPTION] 40 mW per phase shifter
+  p_bb_w: 1.0                            # [ASSUMPTION] 1 W baseband power
+
+# ---------------------------------------------------------------------------
+# 2. Problem Formulation & Constraints (Section IV)
+# ---------------------------------------------------------------------------
+constraints:
+  b_max_per_user: 2                      # [ASSUMPTION] B_k^max = 2 RBs per vehicle
+  u_max_per_rb: 2                        # [ASSUMPTION] U_b^max = 2 uRLLC vehicles per RB
+  e_max_per_rb: 2                        # [ASSUMPTION] E_b^max = 2 eMBB vehicles per RB
+  r_min_embb_mbps: 5.0                   # [ASSUMPTION] 5 Mbps eMBB minimum rate (scheduled only)
+  r_min_urllc_mbps: 0.5                  # [ASSUMPTION] 0.5 Mbps uRLLC minimum rate (scheduled only)
+  virtual_power_per_stream_w: 0.125      # [ASSUMPTION] DQN scheduling power reservation per stream
+
+objective:
+  weights:
+    throughput: [0.5, 0.2, 0.3]          # (w_SE, w_EE, w_AoI)
+    energy:     [0.2, 0.6, 0.2]
+    freshness:  [0.2, 0.2, 0.6]
+  default_operating_point: "throughput"
+  # [ASSUMPTION] System SE definition: "bandwidth_normalized" = C_sum / B_total, or "sum_rate" = sum_k R_k
+  se_definition: "bandwidth_normalized"
+  # [ASSUMPTION] QoS shortfall in Eq. (44): "relative" = [R_min - R]^+ / R_min (scale-matched to [0,1] utility),
+  #              or "absolute_bps_hz" = literal [R_min - R]^+ in bps/Hz.
+  qos_penalty_mode: "relative"
+  r_min_state_scale_bps_hz: 5.0        # [ASSUMPTION] State normalization scale for R^min
+
+calibration:
+  # Anchors & PCA are computed EXCLUSIVELY on this training calibration split and frozen.
+  n_calibration_steps: 256               # [ASSUMPTION] Number of calibration mini-slots
+  anchor_low_pct: 0.0                    # [ASSUMPTION] 0th percentile (min) of calibration metric
+  anchor_high_pct: 100.0                 # [ASSUMPTION] 100th percentile (max) of calibration metric
+  min_anchor_span: 1.0e-6                # Numerical floor for R_max - R_min etc.
+  pca_components: 16                     # [ASSUMPTION] First 16 PCA components of vectorized CSI
+
+# ---------------------------------------------------------------------------
+# 3. FedDRL Framework (Section V)
+# ---------------------------------------------------------------------------
+agents:
+  hidden_dims: [128, 128]                # [ASSUMPTION] MLP hidden layers for DQN / Actor / Critic
+  activation: "relu"
+  dqn:
+    gamma: 0.95                          # [ASSUMPTION] Discount factor (gamma_DQN)
+    lr: 0.001                            # [ASSUMPTION] Adam learning rate
+    target_tau: 0.01                     # [ASSUMPTION] Soft target update rate
+    batch_size: 64                       # [ASSUMPTION]
+    buffer_capacity: 20000               # [ASSUMPTION]
+    eps_start: 0.30                      # [ASSUMPTION] Initial epsilon-greedy exploration
+    eps_end: 0.03                        # [ASSUMPTION] Final epsilon
+    eps_decay_rounds: 80                 # [ASSUMPTION] Linear decay horizon
+    max_sched_steps: 18                  # [ASSUMPTION] Hard cap on sequential assignments per slot
+    lambda_q: 1.0                        # [ASSUMPTION] QoS penalty weight lambda_Q (Eq. 44)
+    lambda_i: 0.1                        # [ASSUMPTION] Idle-RB penalty weight lambda_I (Eq. 44)
+  ddpg:
+    gamma: 0.95                          # [ASSUMPTION] Discount factor (gamma_DDPG)
+    actor_lr: 0.0005                     # [ASSUMPTION]
+    critic_lr: 0.001                     # [ASSUMPTION]
+    target_tau: 0.01                     # [ASSUMPTION]
+    batch_size: 64                       # [ASSUMPTION]
+    buffer_capacity: 20000               # [ASSUMPTION]
+    exploration_noise: 0.10              # [ASSUMPTION] Gaussian std on bounded raw action
+    power_logit_scale: 2.0               # [ASSUMPTION] Scale on bounded raw power logits
+    rate_logit_scale: 2.0                # [ASSUMPTION] Scale on bounded raw common-rate logits
+  meta_dqn:
+    actions: [1, 2, 4, 8, 16]            # tau in {1, 2, 4, 8, 16} (paper)
+    initial_tau: 4                       # [ASSUMPTION] tau_0
+    hidden_dims: [64, 64]                # [ASSUMPTION]
+    gamma: 0.90                          # [ASSUMPTION]
+    lr: 0.001                            # [ASSUMPTION]
+    target_tau: 0.05                     # [ASSUMPTION]
+    batch_size: 32                       # [ASSUMPTION]
+    buffer_capacity: 500                 # [ASSUMPTION]
+    eps_start: 0.40                      # [ASSUMPTION]
+    eps_end: 0.05                        # [ASSUMPTION]
+    eps_decay_rounds: 80                 # [ASSUMPTION]
+    drift_normalization: 1.0e-3          # [ASSUMPTION] Scale c in D_tilde = D / (D + c)
+    env_drift_normalization: 0.05        # [ASSUMPTION] Scale c_chi for channel-drift statistic
+    lambda_ul: 0.5                       # [ASSUMPTION] lambda_UL in Meta-DQN reward (Eq. 61)
+    lambda_dl: 0.5                       # [ASSUMPTION] lambda_DL in Meta-DQN reward (Eq. 61)
+    background_ul_util_min: 0.10         # [ASSUMPTION] Min background UL utilization
+    background_ul_util_max: 0.60         # [ASSUMPTION] Max background UL utilization
+  # [ASSUMPTION] Shared belief system: BS-broadcast belief (per-vehicle uRLLC success EMA +
+  # AoI/Doppler statistics) appended to DQN/DDPG states and usable for belief-expected scoring.
+  shared_belief:
+    enabled: false                     # true = append belief vector to controller states
+    dim: 4                             # [ASSUMPTION] (mean p_succ, std p_succ, mean norm. AoI, mean Doppler)
+    ema_decay: 0.9                     # [ASSUMPTION] success-probability EMA decay
+  # [ASSUMPTION] A* inference-time scheduler: best-first search over the Stage-1 scheduling
+  # tree using the learned DQN Q as heuristic; terminals scored by the true Eq. (44) reward
+  # (optionally belief-expected). Trades control-plane latency for decision quality.
+  astar:
+    enabled: false                     # used by evaluation harnesses; greedy DQN remains the default policy
+    max_nodes: 300                     # [ASSUMPTION] node-expansion budget per mini-slot
+    early_stop: 25                     # [ASSUMPTION] stop after this many terminal candidates
+    use_belief_scoring: true           # belief-expected AoI in terminal scoring (robust to delayed feedback)
+
+federated:
+  client_fraction: 1.0                   # [ASSUMPTION] V_r = all K vehicles by default (1.0)
+  local_updates_E: 5                     # [ASSUMPTION] E = 5 local minibatch updates per round
+  bits_per_param: 32                     # [ASSUMPTION] Float32 model transmission
+  sketch_dim: 64                         # [ASSUMPTION] d_sk = 64 total sketch scalars per client
+  sketch_actor_share: 0.5                # [ASSUMPTION] 32 dims actor sketch + 32 dims DQN sketch
+  summary_dim: 8                         # [ASSUMPTION] d_sum = 8 auxiliary channel/traffic statistics
+  sketch_bits_per_scalar: 32             # [ASSUMPTION] q_sk = 32 bits
+  downlink_broadcast_all: false          # [ASSUMPTION] Broadcast to participating V_r clients
+  # [ASSUMPTION] Per-federation-round cell UL/DL capacity budgets C_UL_max / C_DL_max (in Mbits),
+  # used to normalize communication overhead in the Meta-DQN reward (Eq. 61).
+  ul_budget_mbits: 200.0
+  dl_budget_mbits: 200.0
+
+# ---------------------------------------------------------------------------
+# 4. Training & Evaluation Budget
+# ---------------------------------------------------------------------------
+training:
+  rounds: 100                            # [ASSUMPTION] R federation rounds
+  env_steps_per_update: 1                # [ASSUMPTION] 1 mini-slot env step per local update e
+  val_episodes: 4                        # [ASSUMPTION] Validation episodes per evaluation
+  steps_per_episode: 32                  # [ASSUMPTION] 32 mini-slots (4 frames) per episode
+  eval_every_rounds: 5                   # [ASSUMPTION] Validation learning-curve checkpoint interval
+  test_episodes: 10                      # [ASSUMPTION] Held-out test episodes (10 x 32 = 320 mini-slots)
+  train_val_test_ratio: [0.7, 0.2, 0.1]  # [ASSUMPTION] Trajectory stream partition (WSDM 7:2:1 protocol)
+
+# ---------------------------------------------------------------------------
+# 5. Experiments to Run (Section VI reconstruction)
+# ---------------------------------------------------------------------------
+experiments:
+  num_workers: 12                        # Parallel CPU worker processes
+  run_main_comparison: true              # Table 1: all baselines x 3 operating points
+  run_ablation_full_model_fl: true       # Ablation (b): actor-only vs full-model FL
+  run_fixed_tau_sensitivity: true        # Parameter sensitivity: tau in {1, 2, 4, 8, 16} vs Meta-DQN
+  run_robustness: true                   # Robustness: K in {6, 8, 12}, speeds up to 140 km/h
+  robustness_scenarios:
+    - name: "K6_v120"
+      n_urllc: 3
+      n_embb: 3
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+    - name: "K12_v120"
+      n_urllc: 6
+      n_embb: 6
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+    - name: "K8_v140"
+      n_urllc: 4
+      n_embb: 4
+      speed_min_kmh: 30.0
+      speed_max_kmh: 140.0
+    - name: "K12_v140"
+      n_urllc: 6
+      n_embb: 6
+      speed_min_kmh: 30.0
+      speed_max_kmh: 140.0
+  robustness_methods: ["FedDRL-RSMA", "FedDRL-NOMA", "FedDRL-RSMA (fixed tau=4)", "Centralized DRL", "Heuristic"]
+  robustness_operating_point: "freshness"

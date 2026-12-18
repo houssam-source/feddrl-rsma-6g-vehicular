@@ -1,0 +1,63 @@
+{
+  "A_greedy_d0": {
+    "label": "A_greedy_d0",
+    "utility": 0.41274377302969717,
+    "SE": 3.136411225277774,
+    "EE": 38856564.721758164,
+    "mean_aoi": 2.421875,
+    "qos_viol_rate": 0.06101865859808371,
+    "decision_ms_mean": 1.8689075520796905,
+    "decision_ms_p95": 2.3331049902481023
+  },
+  "B_astar_d0": {
+    "label": "B_astar_d0",
+    "utility": 0.5106717082616884,
+    "SE": 3.5533592929815065,
+    "EE": 44012681.0353334,
+    "mean_aoi": 1.7044270833333333,
+    "qos_viol_rate": 0.012151898734177215,
+    "decision_ms_mean": 26.230223437513207,
+    "decision_ms_p95": 28.92578999526449
+  },
+  "C_astar_belief_d0": {
+    "label": "C_astar_belief_d0",
+    "utility": 0.49813512219013506,
+    "SE": 3.5604882487925544,
+    "EE": 44098606.89443847,
+    "mean_aoi": 1.9765625,
+    "qos_viol_rate": 0.008831168831168832,
+    "decision_ms_mean": 26.711943750531947,
+    "decision_ms_p95": 31.426684995676624
+  },
+  "D_greedy_d2": {
+    "label": "D_greedy_d2",
+    "utility": 0.4082967501610444,
+    "SE": 3.085286380935196,
+    "EE": 38223641.35857634,
+    "mean_aoi": 2.28125,
+    "qos_viol_rate": 0.06960440660991488,
+    "decision_ms_mean": 1.8950708336357518,
+    "decision_ms_p95": 2.4327949999133125
+  },
+  "E_astar_d2": {
+    "label": "E_astar_d2",
+    "utility": 0.5112633020192842,
+    "mean_aoi": 1.6497395833333333,
+    "decision_ms_mean": 26.031957551519252,
+    "decision_ms_p95": 28.015790004428705
+  },
+  "F_astar_belief_d2": {
+    "label": "F_astar_belief_d2",
+    "utility": 0.503400870663505,
+    "mean_aoi": 1.9055989583333333,
+    "decision_ms_mean": 25.74930182273268,
+    "decision_ms_p95": 27.59793998848181
+  },
+  "G_belief_dqn_greedy_d2": {
+    "label": "G_belief_dqn_greedy_d2",
+    "utility": 0.4298245331607511,
+    "mean_aoi": 3.1380208333333335,
+    "decision_ms_mean": 1.968942187659195,
+    "decision_ms_p95": 2.2912600012205075
+  }
+}
