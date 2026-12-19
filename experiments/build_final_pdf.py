@@ -21,6 +21,8 @@ from pathlib import Path
 
 import yaml
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.platypus import (
     BaseDocTemplate,
@@ -32,6 +34,7 @@ from reportlab.platypus import (
     PageTemplate,
     Paragraph,
     Spacer,
+    TableStyle,
 )
 
 from . import tables as T
@@ -43,6 +46,7 @@ from .build_pdf import (
     MARGIN_TOP,
     PAGE_H,
     PAGE_W,
+    SERIF_ITALIC,
     WSDMPDFBuilder,
     _config_table,
     build_reportlab_table,
@@ -192,12 +196,15 @@ class FinalComparePDFBuilder(WSDMPDFBuilder):
                 self.st_caption,
             ),
             self._img("docs/architecture_compare.png", max_h=6.35 * inch),
+            NextPageTemplate("Full"),
+            PageBreak(),
+            *self._formulation_section(),
             NextPageTemplate("F3_Float"),
             PageBreak(),
 
             *self._table_block(T.build_table6_astar_comparison, 1, font_size=6.2),
             FrameBreak(),
-            Paragraph("2. HEAD-TO-HEAD FINDINGS", self.st_h1),
+            Paragraph("3. HEAD-TO-HEAD FINDINGS", self.st_h1),
             Paragraph(
                 f"Table 1 is two-sided. <b>Where the proposed architecture outshines the paper:</b> under "
                 f"throughput-oriented weights, utility rises from <b>{uT_p.get('mean', 0):.3f} to "
@@ -247,7 +254,7 @@ class FinalComparePDFBuilder(WSDMPDFBuilder):
                 _sim_matrix_table(str(self.out), CONTENT_W),
             ]), Spacer(1, 8)] if _sim_matrix_table(str(self.out), CONTENT_W) is not None else []),
             FrameBreak(),
-            Paragraph("3. EDGE CASES, DELAYED FEEDBACK, AND THE LEARNED MANAGER", self.st_h1),
+            Paragraph("4. EDGE CASES, DELAYED FEEDBACK, AND THE LEARNED MANAGER", self.st_h1),
             Paragraph(
                 "Table 2 (edge cases) shows the proposed A\* wins 6 of 8 corner scenarios under throughput weights "
                 "(+17% deep fade to +49% uRLLC-heavy) but inverts under every freshness stressor (overload, "
@@ -286,7 +293,7 @@ class FinalComparePDFBuilder(WSDMPDFBuilder):
             NextPageTemplate("Full"),
             PageBreak(),
 
-            Paragraph("4. CONCLUSION — WHERE THE PROPOSED ARCHITECTURE OUTSHINES THE PAPER", self.st_h1),
+            Paragraph("5. CONCLUSION — WHERE THE PROPOSED ARCHITECTURE OUTSHINES THE PAPER", self.st_h1),
             Paragraph(
                 f"<b>(1) Rate and energy regimes, decisively.</b> +{(uT_a.get('mean',0)/max(uT_p.get('mean',1e-9),1e-9)-1)*100:.0f}% "
                 f"throughput-utility, +{(uE_a.get('mean',0)/max(uE_p.get('mean',1e-9),1e-9)-1)*100:.0f}% energy-utility, "
@@ -300,7 +307,7 @@ class FinalComparePDFBuilder(WSDMPDFBuilder):
                 f"policy from simulator traces — the paper has no equivalent, and it opens the supervisory "
                 f"LLM tier (vision + reasoning) documented in the analysis reports.",
                 self.st_body),
-            Paragraph("5. WHERE IT LACKS — AND THE MAP TO FIX IT", self.st_h1),
+            Paragraph("6. WHERE IT LACKS — AND THE MAP TO FIX IT", self.st_h1),
             Paragraph(
                 "<b>(1) Freshness myopia (the main gap).</b> One-step terminal scoring inverts under "
                 "freshness-oriented weights (−88% utility) and every freshness-stressed edge. "
@@ -333,6 +340,100 @@ class FinalComparePDFBuilder(WSDMPDFBuilder):
 
         doc.build(story)
         return pdf_path
+
+    # ------------------------------------------------------------------ section 2
+    def _eq(self, body, w=None):
+        """Centered, boxed display equation (body may be a list of lines)."""
+        from reportlab.platypus import Table
+        if w is None:
+            w = CONTENT_W * 0.94
+        st = ParagraphStyle("eq", parent=self.st_body, fontName=SERIF_ITALIC,
+                            fontSize=8.4, leading=11.5, alignment=TA_CENTER, spaceBefore=2, spaceAfter=2)
+        lines = body if isinstance(body, list) else [body]
+        t = Table([[[Paragraph(b, st) for b in lines]]], colWidths=[w])
+        t.setStyle(TableStyle([
+            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#9db8c4")),
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f4f8fa")),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]))
+        return t
+
+    def _formulation_section(self):
+        ss = ParagraphStyle("s2", parent=self.st_body, fontSize=8.8, leading=11.2, alignment=TA_JUSTIFY, spaceAfter=4)
+        h2 = ParagraphStyle("h2f", parent=self.st_h1, fontSize=10.6, spaceBefore=4)
+
+        left = [
+            Paragraph("2. PROBLEM FORMULATION — WHAT WE FOUND, FORMALIZED", self.st_h1),
+            Paragraph("<b>2.1 The problems (with evidence).</b> Four defects of the paper's inference loop were "
+                      "found and localized by the benchmarks in this report:", ss),
+            Paragraph("<b>P1 — Greedy myopia at inference (Table 1, Fig. 2a).</b> The trained FedDQN's Q-function "
+                      "is a good <i>ranker</i> of partial schedules, but the paper's greedy argmax commits to its "
+                      "first path and leaves <b>+33% / +29% utility unrealized</b> in throughput/energy regimes.", ss),
+            Paragraph("<b>P2 — One-step planning inverts under freshness (Table 1, Table 2).</b> Scoring candidate "
+                      "schedules by the immediate Eq. (44) reward is <i>myopic across slots</i>: it over-schedules "
+                      "current-slot successes and exhausts resources the return-optimal policy (γ = 0.95) would "
+                      "reserve — utility <b>−88%</b> at w<sub>AoI</sub> = 0.6 and under every freshness-stressed edge.", ss),
+            Paragraph("<b>P3 — Unbudgeted search latency (Fig. 2d).</b> Always-on A\* costs 40.9 ms/slot "
+                      "(×19 the paper's 2.2 ms) — infeasible per mini-slot; the planner must be <i>rationed</i>.", ss),
+            Paragraph("<b>P4 — Stale feedback (Table 3).</b> ACK/AoI feedback reaches the controller delayed; "
+                      "controllers must not hinge on instantaneous state.", ss),
+            Paragraph("<b>2.2 Formal statement.</b> Per mini-slot t, a manager observes a compact context "
+                      "<b>c(t)</b> (input) and selects one controller tier <b>u(t) ∈ U = {greedy, beam, full}</b> "
+                      "(output); the chosen controller then produces the schedule x(t) = π<sub>u</sub>(s(t)). "
+                      "Inputs (all O(K), no PHY re-evaluation — they must be computable inside the control budget):", ss),
+            self._eq(["c(t) = [ mean Δ<sub>U</sub>(t), slope Δ<sub>U</sub>(t),",
+                      "ε<sub>b</sub>(t), d<sub>u</sub>(t), τ<sub>full</sub>(t), b<sub>ms</sub>(t) ] &nbsp;&nbsp;(1)"],
+                     w=CONTENT_W / 2 - 26),
+            Paragraph("<b>mean Δ</b><sub>U</sub> — mean normalized uRLLC AoI (<i>urgency level</i>; the freshness weight "
+                      "rewards keeping it low). <b>slope Δ</b><sub>U</sub> — its per-slot slope (<i>surge detector</i>; "
+                      "rising AoI predicts violations before they occur). <b>ε</b><sub>b</sub> — shared-belief "
+                      "prediction error EMA (|<i>E</i>[Δ⁺] − Δ<sub>realized</sub>|/Δ<sub>clip</sub>; <i>mistrust signal</i> — "
+                      "when the belief is wrong, re-planning against the live PHY pays). <b>d</b><sub>u</sub> — utility "
+                      "dip (EMA vs. recent; <i>regime-change detector</i>). <b>τ</b><sub>full</sub> — slots since the "
+                      "last full plan (rate-limit state). <b>b</b><sub>ms</sub> — remaining latency budget.", ss),
+        ]
+        right = [
+            Spacer(1, 14),
+            Paragraph("The selection rule (the dynamic manager) maximizes <i>value of planning minus latency "
+                      "cost</i>, subject to the slot budget and anti-thrash constraints:", ss),
+            self._eq(["u*(t) = argmax<sub>u∈U</sub> { E[ V(u; s(t)) ]",
+                      "− λ<sub>lat</sub>·T(u) },",
+                      "s.t. T(u) ≤ b<sub>ms</sub>(t),  τ<sub>full</sub>(t) ≥ τ<sub>min</sub> &nbsp;&nbsp;(2)"],
+                     w=CONTENT_W / 2 - 26),
+            Paragraph("<b>V(u; s)</b> — Eq. (44) reward achieved by controller u in state s (measured "
+                      "counterfactually by the campaign's oracle — hence the learned select() can be trained on it). "
+                      "<b>T(u)</b> — measured decision latency (2.2 / ≈12 / 40.9 ms). <b>λ</b><sub>lat</sub> — latency "
+                      "price: the measured ×19 overhead (P3) makes unconstrained argmax infeasible, so latency enters "
+                      "the objective explicitly. <b>τ</b><sub>min</sub> — minimum interval between full plans "
+                      "(hysteresis; prevents thrashing under non-stationary channels).", ss),
+            Paragraph("<b>The planner's sub-problem</b> (A\* tier): given tier budget, find the feasible schedule "
+                      "maximizing the (optionally belief-expected) terminal reward, using the learned Q as heuristic:", ss),
+            self._eq(["x*(t) = argmax<sub>x∈X<sub>mask</sub>(t)</sub> { r<sub>44</sub>(x; s(t))",
+                      "[ + γ·max<sub>a′</sub> Q(s′, a′) ] } &nbsp;&nbsp;(3a)",
+                      "f(n) = g(n) + h(n), h(n) = max<sub>a∈A<sub>valid</sub>(n)</sub> Q(s<sub>n</sub>, a) &nbsp;&nbsp;(3b)"],
+                     w=CONTENT_W / 2 - 26),
+            Paragraph("<b>X</b><sub>mask</sub>(t) — mask-feasible schedules (RF-chain, per-user RB, service caps: "
+                      "feasibility by construction, Eqs. 50–53). <b>r</b><sub>44</sub> — terminal reward via the PHY. "
+                      "The <b>γ·Q bootstrap term</b> (brackets) is the designed remedy for P2 — it makes the search "
+                      "return-aware; it is implemented and benchmarked as future work. <b>h(n) = max Q</b> — the DQN "
+                      "already encodes the return; reusing it as heuristic requires no retraining and orders partial "
+                      "schedules well (the source of the +33%/+29% gains). <b>g(n)</b> — depth; with zero "
+                      "intermediate rewards (paper design) it is constant, so the search is best-first on h.", ss),
+            self._eq("E[Δ<sub>k</sub>(t+1)] = p<sub>k</sub>·1 + (1 − p<sub>k</sub>)·(Δ<sub>k</sub>(t) + 1) &nbsp;&nbsp;(4)",
+                     w=CONTENT_W / 2 - 26),
+            Paragraph("<b>Eq. (4)</b> — belief-expected AoI used in terminal scoring (P4): p<sub>k</sub> is the "
+                      "shared-belief success EMA. It replaces the realized transition when ACKs are delayed, at zero "
+                      "extra PHY cost (&lt;1 ms). <b>Why these inputs/outputs:</b> every term is either directly "
+                      "optimized by the paper's objective (mean Δ<sub>U</sub>, V), a measured failure driver (ε<sub>b</sub>, "
+                      "d<sub>u</sub>, T(u)), or a budget/guardrail against the measured pathologies (b<sub>ms</sub>, "
+                      "τ<sub>min</sub>) — nothing in c(t) is decorative.", ss),
+        ]
+        from reportlab.platypus import Table as _T
+        t = _T([[left, right]], colWidths=[CONTENT_W / 2 - 4, CONTENT_W / 2 - 4],
+               style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                 ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 6)]))
+        return [t]
 
     def _img(self, rel_path: str, max_h: float):
         from PIL import Image as PILImage
