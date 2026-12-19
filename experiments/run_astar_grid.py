@@ -37,6 +37,7 @@ METHODS = [
     ("FedDRL-RSMA (A*)", "astar"),
     ("FedDRL-RSMA (A*+belief)", "astar_belief"),
     ("FedDRL-RSMA (A*, d=2)", "astar_d2"),
+    ("FedDRL-RSMA (managed)", "managed"),
 ]
 
 SLUGS = {
@@ -44,6 +45,7 @@ SLUGS = {
     "FedDRL-RSMA (A*)": "feddrl-rsma-astar",
     "FedDRL-RSMA (A*+belief)": "feddrl-rsma-astar-belief",
     "FedDRL-RSMA (A*, d=2)": "feddrl-rsma-astar-d2",
+    "FedDRL-RSMA (managed)": "feddrl-rsma-managed",
 }
 
 
@@ -51,10 +53,12 @@ def evaluate_controller(env, q_net, actor, cfg, variant, seed):
     """Paper test protocol (mirrors federated/evaluate.evaluate_global) with controller
     selection and per-slot decision timing. Returns metrics dict."""
     from agents.astar import AStarScheduler, greedy_schedule
+    from agents.manager import DynamicManager
 
     acfg = cfg["agents"]["astar"]
     scheduler = AStarScheduler(env, q_net, actor, acfg["max_nodes"], acfg["early_stop"],
                                use_belief_scoring=(variant == "astar_belief"))
+    manager = DynamicManager(env, q_net, actor, cfg["agents"].get("manager", {})) if variant == "managed" else None
     seed_base = seed + 90000
     tcfg = cfg["training"]
     utils, ses, ees, aoIs = [], [], [], []
@@ -63,6 +67,7 @@ def evaluate_controller(env, q_net, actor, cfg, variant, seed):
     csum, ptots = [], []
     ms = []
     delay = 2 if variant == "astar_d2" else 0
+    mix_total = {"greedy": 0, "beam": 0, "full": 0}
 
     with torch.no_grad():
         for ep in range(tcfg["test_episodes"]):
@@ -71,15 +76,20 @@ def evaluate_controller(env, q_net, actor, cfg, variant, seed):
             if aoi_hist is not None:
                 aoi_hist.append(env.aoi.delta.copy())
             for _ in range(tcfg["steps_per_episode"]):
-                stale = aoi_hist[0] if delay > 0 else None
-                if variant == "greedy":
-                    x, wall = greedy_schedule(env, q_net, aoi_override=stale)
+                if variant == "managed":
+                    m = manager.step()
+                    ms.append(m["manager"]["plan_ms"])
+                    mix_total[m["manager"]["controller"]] += 1
                 else:
-                    x, info = scheduler.schedule(aoi_override=stale)
-                    wall = info["wall_ms"]
-                ms.append(wall)
-                a_raw = actor.act(env.ddpg_state(x), noise_std=0.0)
-                m = env.execute(x, a_raw)
+                    stale = aoi_hist[0] if delay > 0 else None
+                    if variant == "greedy":
+                        x, wall = greedy_schedule(env, q_net, aoi_override=stale)
+                    else:
+                        x, info = scheduler.schedule(aoi_override=stale)
+                        wall = info["wall_ms"]
+                    ms.append(wall)
+                    a_raw = actor.act(env.ddpg_state(x), noise_std=0.0)
+                    m = env.execute(x, a_raw)
                 utils.append(m["utility"]); ses.append(m["SE"]); ees.append(m["EE"])
                 aoIs.append(m["mean_aoi"]); rt.append(m["R_tilde"]); et.append(m["EE_tilde"]); dt.append(m["AoI_tilde"])
                 csum.append(m["C_sum"]); ptots.append(m["P_tot"])
@@ -89,7 +99,7 @@ def evaluate_controller(env, q_net, actor, cfg, variant, seed):
                 if aoi_hist is not None:
                     aoi_hist.append(env.aoi.delta.copy())
 
-    return {
+    out = {
         "utility": float(np.mean(utils)),
         "SE": float(np.mean(ses)),
         "EE": float(np.mean(ees)),
@@ -106,6 +116,10 @@ def evaluate_controller(env, q_net, actor, cfg, variant, seed):
         "total_ul_bytes": 0.0, "total_dl_bytes": 0.0, "total_comm_bytes": 0.0,
         "n_aggregations": 0, "train_time_s": 0.0,
     }
+    if manager is not None:
+        n = max(sum(mix_total.values()), 1)
+        out["manager_mix"] = {k: v / n for k, v in mix_total.items()}
+    return out
 
 
 def run_one(job):
@@ -190,10 +204,27 @@ def main():
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else [int(s) for s in cfg["seed_list"]]
     ops = ["throughput", "energy", "freshness"]
     scenarios = args.scenarios.split(",")
-    jobs = [(sc, op, s) for sc in scenarios for op in (ops if sc == "default" else ["freshness"]) for s in seeds]
+    ops_for = lambda sc: ops if sc == "default" else ["throughput", "freshness"]
+    jobs = [(sc, op, s) for sc in scenarios for op in ops_for(sc) for s in seeds]
     print(f"[astar-grid] {len(jobs)} jobs x {len(METHODS)} controllers, {args.workers} workers", flush=True)
 
     (HERE / "results" / "raw").mkdir(parents=True, exist_ok=True)
+
+    # Precompute per-(scenario, seed) calibrations in the parent process (no worker race)
+    from env.calibration import calibrate_environment
+    from experiments.runner import apply_scenario, scenario_spec
+    for sc_name in scenarios:
+        sc = scenario_spec(cfg, sc_name)
+        cfg_s = apply_scenario(cfg, sc)
+        for seed in seeds:
+            cal_dir = HERE / "results" / "calibration" / f"{sc_name}__s{seed}"
+            try:
+                CalibrationData.load(cal_dir / "calibration")
+            except Exception:
+                cal_dir.mkdir(parents=True, exist_ok=True)
+                calibrate_environment(cfg_s, sc["n_urllc"], sc["n_embb"], seed=seed, out_dir=cal_dir)
+        print(f"[astar-grid] calibration ready: {sc_name}", flush=True)
+
     n_done = 0
     t0 = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.workers) as pool:

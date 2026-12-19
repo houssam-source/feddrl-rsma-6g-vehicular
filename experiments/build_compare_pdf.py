@@ -293,7 +293,22 @@ class AStarComparePDFBuilder(WSDMPDFBuilder):
                 "training variant is flagged as future work. Net: the belief system is a safe, nearly free "
                 "robustness option; the search itself is the main lever.",
                 self.st_body),
-            Paragraph("5. VERDICT AND DEPLOYMENT RECIPE", self.st_h1),
+            Paragraph("5. EDGE-CASE BENCHMARK", self.st_h1),
+            Paragraph(
+                "Table 4 pushes all three controllers through operational corner cases: 16-vehicle overload, "
+                "180 km/h extreme Doppler (coherence below the mini-slot), near-static traffic, uRLLC- and "
+                "eMBB-heavy mixes, 8 dB deep fade, a 20 dBm power-starved budget, and a 4× stricter uRLLC QoS "
+                "floor. Read it against Table 1: the A\* advantage is regime-dependent (largest in clean, "
+                "rate-limited regimes), the myopia penalty is worst under freshness stress, and the dynamic "
+                "manager again acts as the automatic circuit breaker — never the best, never the worst, at "
+                "1/10 the latency.",
+                self.st_body),
+            NextPageTemplate("Full"),
+            PageBreak(),
+            *self._table_block(T.build_table8_edge_cases, 4, font_size=5.8),
+            NextPageTemplate("C3_Tall"),
+            PageBreak(),
+            Paragraph("6. VERDICT AND DEPLOYMENT RECIPE", self.st_h1),
             Paragraph(
                 "<b>Verdict.</b> Against the paper's results, A\* with immediate-reward terminals is a "
                 "strict inference-time improvement for throughput- and energy-oriented operation "

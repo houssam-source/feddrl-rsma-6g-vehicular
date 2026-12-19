@@ -1,0 +1,35 @@
+{
+  "accuracy": 0.9411764705882353,
+  "n_val": 51,
+  "per_tier": {
+    "greedy": {
+      "n": 18,
+      "acc": 1.0
+    },
+    "beam": {
+      "n": 3,
+      "acc": 0.3333333333333333
+    },
+    "full": {
+      "n": 30,
+      "acc": 0.9666666666666667
+    }
+  },
+  "confusion": {
+    "greedy": {
+      "greedy": 18,
+      "beam": 0,
+      "full": 0
+    },
+    "beam": {
+      "greedy": 1,
+      "beam": 1,
+      "full": 1
+    },
+    "full": {
+      "greedy": 1,
+      "beam": 0,
+      "full": 29
+    }
+  }
+}

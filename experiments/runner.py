@@ -58,9 +58,10 @@ def scenario_spec(cfg: dict, name: str) -> dict:
             "speed_min_kmh": cfg["channel"]["speed_min_kmh"],
             "speed_max_kmh": cfg["channel"]["speed_max_kmh"],
         }
-    for sc in cfg["experiments"]["robustness_scenarios"]:
-        if sc["name"] == name:
-            return dict(sc)
+    for key in ("robustness_scenarios", "edge_scenarios"):
+        for sc in cfg["experiments"].get(key, []):
+            if sc["name"] == name:
+                return dict(sc)
     raise KeyError(f"Unknown scenario: {name}")
 
 
@@ -71,6 +72,15 @@ def apply_scenario(cfg: dict, sc: dict) -> dict:
     c["channel"]["speed_min_kmh"] = sc["speed_min_kmh"]
     c["channel"]["speed_max_kmh"] = sc["speed_max_kmh"]
     c["system"]["max_speed_kmh"] = max(120.0, float(sc["speed_max_kmh"]))
+    # Edge-case support: recursively merge arbitrary parameter overrides
+    def _merge(dst, over):
+        for k, v in over.items():
+            if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                _merge(dst[k], v)
+            else:
+                dst[k] = v
+    if sc.get("overrides"):
+        _merge(c, sc["overrides"])
     return c
 
 

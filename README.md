@@ -91,6 +91,18 @@ Does a BS-broadcast belief help under delayed feedback? Single-seed simulation, 
 
 **Takeaways:** A\* retains ~100% of its gain under delayed feedback (terminal re-scoring against the *current* channel self-corrects stale AoI state); handcrafted belief-expected scoring is tied-but-not-better; a *learned* belief recovers +5.3% utility but not freshness (matched-delay training flagged as future work). The belief costs <1 ms/slot — a safe, nearly free robustness option.
 
+## 4b. Dynamic manager, recursive HPO campaign & Qwen fine-tune
+
+The two-layer harness (per-slot classical core + supervisory manager) is implemented end-to-end:
+
+- **`agents/manager.py` (dynamic manager)** — per-slot urgency score (AoI level + AoI slope + shared-belief prediction error + utility dip) mapped with hysteresis and rate limits to three verified controllers (greedy / A\*-beam / A\*-full). In the 5-seed benchmark it stays within ~1.6% of the paper on throughput/energy at **4.2 ms/slot (1/10 of always-A\*)**, and where A\* collapses it caps the damage automatically (freshness −31% vs. A\*'s −88%; K = 12/140 km/h −0.060 vs. −0.293).
+- **`experiments/hpo_campaign.py` (recursive HPO + DAgger)** — each round relabels states visited by the current best manager with counterfactual oracle utilities (`experiments/export_manager_dataset.py`), random-searches the manager's knobs under a latency budget, and tracks oracle disagreement (90.6% → 75% over 3 local rounds; 6-round server campaign in `results/benchmarks/hpo_campaign.json`, best config: `w_aoi 0.61, w_belief 2.18, w_dip 0.53, thr_beam 0.46, thr_full 0.67`).
+- **`deploy/finetune_qwen.py` + `deploy/eval_qwen_manager.py` (Qwen QLoRA manager)** — the campaign dataset (oracle-labeled JSONL, 1,536 slots) fine-tunes a Qwen controller-selection head emitting constrained JSON. Trained on the school server's RTX 4090 (4-bit + LoRA; `Qwen3-0.6B` chosen after a killed-process GPU memory leak capped usable VRAM): **94.1% oracle-label accuracy on held-out rows** (greedy 100%, full 96.7%; `results/benchmarks/qwen_manager_lora/`, confusion matrix in `eval_metrics.json`). The same pipeline runs Qwen3-14B/30B-A3B once the GPU is clean.
+- **Edge-case benchmark** — 8 operational corner scenarios (16-vehicle overload, 180 km/h, near-static, uRLLC/eMBB-heavy mixes, 8 dB deep fade, 20 dBm power starvation, 2 Mbps strict QoS) × 2 operating points × 5 seeds × 5 controllers (800 runs): A\* wins 6/8 under throughput-oriented weights (+17…+49%) and inverts under every freshness stressor; the dynamic manager never collapses and even beats the paper in the two rate-stressed edges; the power-starved regime is a discovered system-level failure mode (full saturation, controller-independent). Table 8 in `results/tables/`, also Table 4 of the [comparison PDF](FedDRL_RSMA_AStar_Report.pdf).
+
+![HPO campaign](results/figures/fig8_hpo_campaign.png)
+*Recursive HPO campaign: validation utility and oracle-disagreement rate per DAgger round.*
+
 ## 5. Repository layout
 
 ```

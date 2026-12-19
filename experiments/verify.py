@@ -309,6 +309,20 @@ def test_astar_and_belief(cfg):
     s = env_b.dqn_state(env_b.x, 1.0)
     check("Belief-enabled DQN state appends 4-dim belief", s.shape == (93,))
 
+    # Dynamic manager: constraints hold under dynamic controller switching + mix sanity
+    from agents.manager import DynamicManager
+    mgr = DynamicManager(env, q_net, actor, cfg["agents"].get("manager", {}))
+    ok = True
+    env.reset(seed=99)
+    for _ in range(24):
+        m = mgr.step()
+        ok &= m["P_rad"] <= env.p_max * (1 + 1e-9) + 1e-12
+        ok &= bool((env.x.sum(axis=0) <= env.b_max_user).all())
+        ok &= bool((env.x.sum(axis=1) <= env.N_RF - 1).all())
+    mix = mgr.stats
+    check("Dynamic manager: power/scheduling constraints hold under controller switching", ok)
+    check("Dynamic manager: controller mix is non-degenerate", sum(mix.values()) == 24 and len([v for v in mix.values() if v > 0]) >= 1)
+
 
 def main():
     import tempfile

@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\caption{Edge-case benchmark (5 seeds, mean $\pm$ 95% CI; freshness-oriented weights with throughput-oriented fallback): overload, extreme/low mobility, traffic-mix stress, deep fade, power starvation, and strict uRLLC QoS. The best results are shown in bold; second-best are underlined.}\label{tab:edge_cases}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccccccccccccccccc}
+\toprule
+\multirow{2}{*}{Controller} & \multicolumn{3}{c}{K = 16 (overload)} & \multicolumn{3}{c}{180 km/h (extreme Doppler)} & \multicolumn{3}{c}{5-15 km/h (near-static)} & \multicolumn{3}{c}{uRLLC-heavy (6+2)} & \multicolumn{3}{c}{eMBB-heavy (2+6)} & \multicolumn{3}{c}{8 dB shadowing (deep fade)} & \multicolumn{3}{c}{20 dBm P\_max (power-starved)} & \multicolumn{3}{c}{2 Mbps uRLLC QoS (strict)} \\
+\cmidrule(l){2-4} \cmidrule(l){5-7} \cmidrule(l){8-10} \cmidrule(l){11-13} \cmidrule(l){14-16} \cmidrule(l){17-19} \cmidrule(l){20-22} \cmidrule(l){23-25}
+ & Utility & AoI (slots) & Decision (ms) & Utility & AoI (slots) & Decision (ms) & Utility & AoI (slots) & Decision (ms) & Utility & AoI (slots) & Decision (ms) & Utility & AoI (slots) & Decision (ms) & Utility & AoI (slots) & Decision (ms) & Utility & AoI (slots) & Decision (ms) & Utility & AoI (slots) & Decision (ms) \\
+\midrule
+FedDRL-RSMA (paper) & \textbf{\boldmath $0.022\,\pm\,0.096$} & \textbf{\boldmath $4.78\,\pm\,0.78$} & \textbf{\boldmath $4.0\,\pm\,1.0$} & \textbf{\boldmath $0.123\,\pm\,0.065$} & \textbf{\boldmath $1.76\,\pm\,0.50$} & \textbf{\boldmath $3.1\,\pm\,0.9$} & \textbf{\boldmath $0.128\,\pm\,0.098$} & \textbf{\boldmath $1.99\,\pm\,0.80$} & \textbf{\boldmath $3.9\,\pm\,1.4$} & \textbf{\boldmath $0.069\,\pm\,0.059$} & \textbf{\boldmath $2.16\,\pm\,0.50$} & \textbf{\boldmath $2.9\,\pm\,0.5$} & \textbf{\boldmath $0.104\,\pm\,0.116$} & \textbf{\boldmath $2.59\,\pm\,1.36$} & \textbf{\boldmath $2.5\,\pm\,0.3$} & \textbf{\boldmath $0.149\,\pm\,0.055$} & \textbf{\boldmath $1.82\,\pm\,0.22$} & \textbf{\boldmath $2.6\,\pm\,0.1$} & \textbf{\boldmath $-0.038\,\pm\,0.002$} & \textbf{\boldmath $19.70\,\pm\,0.15$} & \textbf{\boldmath $0.0\,\pm\,0.0$} & \textbf{\boldmath $0.180\,\pm\,0.099$} & \textbf{\boldmath $1.65\,\pm\,0.71$} & \textbf{\boldmath $1.9\,\pm\,0.2$} \\
+FedDRL-RSMA + \$A\textasciicircum{}*\$ & $-0.330\,\pm\,0.042$ & $11.14\,\pm\,1.44$ & $64.4\,\pm\,3.9$ & $-0.212\,\pm\,0.192$ & $6.10\,\pm\,3.40$ & $50.4\,\pm\,15.4$ & $-0.260\,\pm\,0.168$ & $7.57\,\pm\,4.03$ & $51.3\,\pm\,14.0$ & $-0.299\,\pm\,0.072$ & $6.03\,\pm\,1.53$ & $55.6\,\pm\,17.3$ & $-0.157\,\pm\,0.120$ & $6.39\,\pm\,3.00$ & $42.1\,\pm\,3.8$ & $-0.172\,\pm\,0.149$ & $5.51\,\pm\,2.62$ & $43.3\,\pm\,0.8$ & \textbf{\boldmath $-0.038\,\pm\,0.002$} & \textbf{\boldmath $19.70\,\pm\,0.15$} & $2.0\,\pm\,0.7$ & $-0.085\,\pm\,0.330$ & $4.95\,\pm\,4.05$ & $32.3\,\pm\,4.1$ \\
+\midrule
+FedDRL-RSMA + dyn. manager & \underline{$-0.156\,\pm\,0.067$} & \underline{$7.51\,\pm\,1.51$} & \underline{$25.9\,\pm\,4.7$} & \underline{$-0.012\,\pm\,0.131$} & \underline{$3.41\,\pm\,1.96$} & \underline{$21.4\,\pm\,6.2$} & \underline{$-0.038\,\pm\,0.112$} & \underline{$3.96\,\pm\,0.99$} & \underline{$25.2\,\pm\,9.3$} & \underline{$-0.121\,\pm\,0.077$} & \underline{$4.49\,\pm\,1.08$} & \underline{$26.2\,\pm\,7.4$} & \underline{$0.010\,\pm\,0.119$} & \underline{$3.85\,\pm\,2.01$} & \underline{$15.2\,\pm\,4.3$} & \underline{$0.039\,\pm\,0.108$} & \underline{$3.14\,\pm\,1.77$} & \underline{$14.6\,\pm\,5.4$} & \textbf{\boldmath $-0.038\,\pm\,0.002$} & \textbf{\boldmath $19.70\,\pm\,0.15$} & \underline{$1.6\,\pm\,0.1$} & \underline{$0.084\,\pm\,0.182$} & \underline{$2.68\,\pm\,2.00$} & \underline{$8.8\,\pm\,6.6$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

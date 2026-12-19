@@ -182,6 +182,18 @@ agents:
     max_nodes: 300                     # [ASSUMPTION] node-expansion budget per mini-slot
     early_stop: 25                     # [ASSUMPTION] stop after this many terminal candidates
     use_belief_scoring: true           # belief-expected AoI in terminal scoring (robust to delayed feedback)
+  # [ASSUMPTION] Dynamic manager (Layer 2): per-slot controller selection.
+  # The manager only chooses among feasibility-verified controllers (greedy DQN /
+  # A* beam / A* full) based on AoI urgency, belief prediction error and utility dip.
+  manager:
+    enabled: false                     # used by evaluation harnesses
+    beam: {max_nodes: 80, early_stop: 8}      # [ASSUMPTION] mid-tier planner budget
+    full: {max_nodes: 300, early_stop: 25}    # full-tier planner budget
+    weights: {aoi: 1.0, belief_err: 2.0, dip: 1.0}   # [ASSUMPTION] urgency weights
+    thresholds: {beam: 0.45, full: 0.8}              # [ASSUMPTION] tier thresholds
+    hysteresis: 0.05                   # [ASSUMPTION] anti-thrash margin
+    min_full_interval: 6               # [ASSUMPTION] min slots between full plans
+    utility_ema: 0.9                   # [ASSUMPTION] dip-detector decay
 
 federated:
   client_fraction: 1.0                   # [ASSUMPTION] V_r = all K vehicles by default (1.0)
@@ -239,5 +251,51 @@ experiments:
       n_embb: 6
       speed_min_kmh: 30.0
       speed_max_kmh: 140.0
+  # Edge cases: parameter overrides applied on top of the scenario (runner.apply_scenario).
+  # Each is benchmarked with throughput + freshness operating points x 5 seeds x all controllers.
+  edge_scenarios:
+    - name: "K16_v120"        # overload: 16 vehicles
+      n_urllc: 8
+      n_embb: 8
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+    - name: "K8_v180"         # extreme Doppler (coherence < 0.5 ms)
+      n_urllc: 4
+      n_embb: 4
+      speed_min_kmh: 120.0
+      speed_max_kmh: 180.0
+    - name: "K8_v10"          # near-static channel (low diversity)
+      n_urllc: 4
+      n_embb: 4
+      speed_min_kmh: 5.0
+      speed_max_kmh: 15.0
+    - name: "K6U2E_v120"      # uRLLC-heavy traffic (freshness stress)
+      n_urllc: 6
+      n_embb: 2
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+    - name: "K2U6E_v120"      # eMBB-heavy traffic (rate stress)
+      n_urllc: 2
+      n_embb: 6
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+    - name: "K8_shadow8"      # deep fade: 8 dB shadowing
+      n_urllc: 4
+      n_embb: 4
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+      overrides: {channel: {shadowing_std_db: 8.0}}
+    - name: "K8_pmax20"       # power starvation: 20 dBm budget
+      n_urllc: 4
+      n_embb: 4
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+      overrides: {phy: {p_max_dbm: 20.0}}
+    - name: "K8_rmin2"        # strict QoS: 2 Mbps uRLLC minimum rate
+      n_urllc: 4
+      n_embb: 4
+      speed_min_kmh: 30.0
+      speed_max_kmh: 120.0
+      overrides: {constraints: {r_min_urllc_mbps: 2.0}}
   robustness_methods: ["FedDRL-RSMA", "FedDRL-NOMA", "FedDRL-RSMA (fixed tau=4)", "Centralized DRL", "Heuristic"]
   robustness_operating_point: "freshness"

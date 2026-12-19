@@ -1246,6 +1246,7 @@ ASTAR_CONTROLLERS = [
     ("FedDRL-RSMA (A*)", "A*", "#d97706"),
     ("FedDRL-RSMA (A*+belief)", "A* + belief", "#2c6e8a"),
     ("FedDRL-RSMA (A*, d=2)", "A*, d = 2", "#7a5195"),
+    ("FedDRL-RSMA (managed)", "Dynamic manager", "#b03a48"),
 ]
 
 

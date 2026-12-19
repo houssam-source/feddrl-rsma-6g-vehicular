@@ -276,7 +276,8 @@ def build_table6_astar_comparison(summary: dict, cfg: dict) -> TableData:
         ("FedDRL-RSMA (paper greedy)", "FedDRL-RSMA", None),
         ("FedDRL-RSMA + $A^*$", "FedDRL-RSMA (A*)", None),
         ("FedDRL-RSMA + $A^*$ (belief)", "FedDRL-RSMA (A*+belief)", None),
-        ("FedDRL-RSMA + $A^*$ ($d=2$)", "FedDRL-RSMA (A*, d=2)", "midrule"),
+        ("FedDRL-RSMA + $A^*$ ($d=2$)", "FedDRL-RSMA (A*, d=2)", None),
+        ("FedDRL-RSMA + dynamic manager", "FedDRL-RSMA (managed)", "midrule"),
     ]
     rows = []
     for label, method, sep in variants:
@@ -310,7 +311,8 @@ def build_table7_astar_robustness(summary: dict, cfg: dict) -> TableData:
         ("FedDRL-RSMA (paper greedy)", "FedDRL-RSMA", None),
         ("FedDRL-RSMA + $A^*$", "FedDRL-RSMA (A*)", None),
         ("FedDRL-RSMA + $A^*$ (belief)", "FedDRL-RSMA (A*+belief)", None),
-        ("FedDRL-RSMA + $A^*$ ($d=2$)", "FedDRL-RSMA (A*, d=2)", "midrule"),
+        ("FedDRL-RSMA + $A^*$ ($d=2$)", "FedDRL-RSMA (A*, d=2)", None),
+        ("FedDRL-RSMA + dynamic manager", "FedDRL-RSMA (managed)", "midrule"),
     ]
     rows = []
     for label, method, sep in variants:
@@ -606,6 +608,52 @@ def write_csv(table: TableData, path: Path) -> None:
             writer.writerow(cells)
 
 
+def build_table8_edge_cases(summary: dict, cfg: dict) -> TableData:
+    """Edge-case benchmark: extreme/operational corner scenarios, 3 controllers."""
+    LATENCY = MetricSpec("decision_ms_mean", "Decision (ms)", 1, False)
+    specs = [UTILITY, AOI, LATENCY]
+    edge_names = [sc["name"] for sc in cfg["experiments"].get("edge_scenarios", [])]
+    labels = {
+        "K16_v120": "K = 16 (overload)",
+        "K8_v180": "180 km/h (extreme Doppler)",
+        "K8_v10": "5-15 km/h (near-static)",
+        "K6U2E_v120": "uRLLC-heavy (6+2)",
+        "K2U6E_v120": "eMBB-heavy (2+6)",
+        "K8_shadow8": "8 dB shadowing (deep fade)",
+        "K8_pmax20": "20 dBm P_max (power-starved)",
+        "K8_rmin2": "2 Mbps uRLLC QoS (strict)",
+    }
+    groups = []
+    for name in edge_names:
+        grp = _lookup_group(summary, name, "freshness", fallback="throughput")
+        if grp is not None:
+            groups.append(ColumnGroup(title=labels.get(name, name), specs=specs))
+    variants = [
+        ("FedDRL-RSMA (paper)", "FedDRL-RSMA", None),
+        ("FedDRL-RSMA + $A^*$", "FedDRL-RSMA (A*)", None),
+        ("FedDRL-RSMA + dyn. manager", "FedDRL-RSMA (managed)", "midrule"),
+    ]
+    rows = []
+    for label, method, sep in variants:
+        stats = []
+        for name in edge_names:
+            grp = _lookup_group(summary, name, "freshness", fallback="throughput")
+            stats.extend(_get_stat(grp, method, spec) for spec in specs)
+        rows.append(TableRow(stub=[label], stats=stats, separator=sep))
+    return TableData(
+        slug="table8_edge_cases",
+        label="tab:edge_cases",
+        caption=(
+            r"Edge-case benchmark (5 seeds, mean $\pm$ 95% CI; freshness-oriented weights with "
+            r"throughput-oriented fallback): overload, extreme/low mobility, traffic-mix stress, deep fade, "
+            r"power starvation, and strict uRLLC QoS. " + BEST_SUFFIX
+        ),
+        stub_headers=["Controller"],
+        groups=groups,
+        rows=rows,
+    )
+
+
 TABLE_BUILDERS: list[Callable[[dict, dict], TableData]] = [
     build_table1_main_comparison,
     build_table2_ablation,
@@ -614,6 +662,7 @@ TABLE_BUILDERS: list[Callable[[dict, dict], TableData]] = [
     build_table5_robustness,
     build_table6_astar_comparison,
     build_table7_astar_robustness,
+    build_table8_edge_cases,
 ]
 
 # Backward-compatible aliases (builder names now match PDF/LaTeX table numbering)
