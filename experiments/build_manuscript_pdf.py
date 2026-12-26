@@ -123,10 +123,10 @@ class ManuscriptPDF(WSDMPDFBuilder):
         st_ref = ParagraphStyle("mref", fontName=SERIF, fontSize=7.9, leading=10, alignment=TA_JUSTIFY, spaceAfter=2, leftIndent=14, firstLineIndent=-14)
 
         EQ_TEX = {
-            1: "\mathbf{c}(t) = [\,\bar{\Delta}_U,\ \nabla\bar{\Delta}_U,\ \epsilon_b,\ d_u,\ \tau_{\mathrm{full}},\ b_{\mathrm{ms}}\,],\qquad u(t) \in \mathcal{U} = \{\mathrm{greedy}, \mathrm{beam}, \mathrm{full}\}",
-            2: "u^\star(t) = \arg\max_{u\in\mathcal{U}} \{\, \mathbb{E}[V(u;s(t))] - \lambda_{\mathrm{lat}} T(u) \,\}\ \ \text{s.t.}\ \ T(u) \le b_{\mathrm{ms}}(t),\ \ \tau_{\mathrm{full}}(t) \ge \tau_{\min}",
-            3: "\mathbf{x}^\star(t) = \arg\max_{\mathbf{x}\in\mathcal{X}_{\mathrm{mask}}(t)} \{\, r_{44}(\mathbf{x};s(t))\ [+\ \gamma \max_{a'} Q(s', a')] \,\},\quad f(n)=g(n)+h(n),\ h(n)=\max_a Q(s_n,a)",
-            4: "\mathbb{E}[\Delta_k(t{+}1)] = p_k + (1-p_k)\,(\Delta_k(t)+1)",
+            1: "\\mathbf{c}(t) = [\\,\\bar{\\Delta}_U,\\ \\nabla\\bar{\\Delta}_U,\\ \\epsilon_b,\\ d_u,\\ \\tau_{\\mathrm{full}},\\ b_{\\mathrm{ms}}\\,],\\qquad u(t) \\in \\mathcal{U} = {\\mathrm{greedy}, \\mathrm{beam}, \\mathrm{full}}",
+            2: "u^\\star(t) = \\arg\\max_{u\\in\\mathcal{U}} {\\, \\mathbb{E}[V(u;s(t))] - \\lambda_{\\mathrm{lat}} T(u) \\,}\\ \\ \\ \\text{s.t.}\\ \\ \\ T(u) \\leq b_{\\mathrm{ms}}(t),\\ \\ \\ \\tau_{\\mathrm{full}}(t) \\geq \\tau_{\\min}",
+            3: "\\mathbf{x}^\\star(t) = \\arg\\max_{\\mathbf{x}\\in\\mathcal{X}_{\\mathrm{mask}}(t)} {\\, r_{44}(\\mathbf{x};s(t))\\ [+\\ \\gamma \\max_{a'} Q(s', a')] \\,},\\quad f(n)=g(n)+h(n),\\ h(n)=\\max_a Q(s_n,a)",
+            4: "\\mathbb{E}[\\Delta_k(t{+}1)] = p_k + (1-p_k)\\,(\\Delta_k(t)+1)",
         }
         st_code = ParagraphStyle("mcode", fontName="Courier", fontSize=6.4, leading=8.2,
                                  textColor=colors.HexColor("#333333"), spaceBefore=1, spaceAfter=5)
@@ -142,12 +142,35 @@ class ManuscriptPDF(WSDMPDFBuilder):
             ]))
             return t
 
-        def eq(lines, num):
-            body = "<br/>".join(lines) + f" &nbsp;&nbsp;({num})"
-            t = Table([[Paragraph(body, st_eq)]], colWidths=[w - 18])
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        def eq_img(num, colw):
+            """Render EQ_TEX[num] with real LaTeX math (matplotlib mathtext) at 300 dpi."""
+            fig = plt.figure(figsize=(7.5, 0.55), dpi=300)
+            fig.text(0.5, 0.5, "$" + EQ_TEX[num] + "$", ha="center", va="center", fontsize=11.5)
+            path = f"paper/_eq{num}.png"
+            fig.savefig(path, bbox_inches="tight", pad_inches=0.08, transparent=True)
+            plt.close(fig)
+            from PIL import Image as PILImage
+            with PILImage.open(path) as im:
+                wp, hp = im.size
+            wd = min(colw - 24, wp * 0.52)
+            ht = wd * hp / wp
+            img = Image(path, width=wd, height=ht)
+            img.hAlign = "CENTER"
+            numpar = Paragraph(f"({num})", ParagraphStyle(
+                "eqnum", fontName=SERIF, fontSize=9, leading=11, alignment=TA_CENTER))
+            t = Table([[img, numpar]], colWidths=[colw - 30, 26])
             t.setStyle(TableStyle([
-                ("BOX", (0, 0), (-1, -1), 0.5, BOX), ("BACKGROUND", (0, 0), (-1, -1), BG),
-                ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("BOX", (0, 0), (-1, -1), 0.5, BOX),
+                ("BACKGROUND", (0, 0), (-1, -1), BG),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
             ]))
             return t
 
@@ -545,7 +568,7 @@ class ManuscriptPDF(WSDMPDFBuilder):
                     story.append(Paragraph(tex(payload), st_it))
                 elif kind == "eq":
                     lines, num = payload
-                    story.append(eq([tex(l) for l in lines], num))
+                    story.append(eq_img(num, w))
                     story.append(eqcode(num))
                 elif kind in ("tbl6", "tbl8"):
                     discussion = payload
@@ -569,7 +592,7 @@ class ManuscriptPDF(WSDMPDFBuilder):
                               NextPageTemplate("P"), PageBreak()]
                 elif kind == "eq":
                     lines, num = payload
-                    story.append(eq([tex(l) for l in lines], num))
+                    story.append(eq_img(num, w))
                     story.append(eqcode(num))
                 elif kind == "tbl6" or kind == "tbl8":
                     pass  # handled below
