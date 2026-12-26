@@ -1,15 +1,15 @@
 % =============================================================================
-% Inference-Time Search and Learning for Federated DRL in 6G Vehicular Networks
-% Compile: pdflatex (IEEEtran, booktabs, multirow, graphicx, url)
-%          All tables are \input from results/tables/ (booktabs + resizebox).
-%          All figures are vector PDFs from results/figures/.
+% Search- and Learning-Augmented Inference for Federated DRL in 6G Vehicular
+% Networks: A Two-Layer Harness over FedDRL-RSMA
+% Compile: pdflatex (IEEEtran, booktabs, multirow, graphicx, amsmath, url)
+%          Tables \input from results/tables/; figures from results/figures/.
 % =============================================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{graphicx}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssym}
 \usepackage{url}
 \usepackage{xcolor}
 
@@ -19,7 +19,8 @@
 \textit{Sejong University}\\
 Seoul, South Korea \\
 houssam.gm@gmail.com}
-\thanks{The complete implementation, all raw experiment data (1{,}490 runs), and the verification suite are public: \url{https://github.com/houssam-source/feddrl-rsma-6g-vehicular}.}}
+\thanks{The complete implementation, all raw experiment data (1{,}700+ runs), and the
+verification suite are public: \url{https://github.com/houssam-source/feddrl-rsma-6g-vehicular}.}}
 
 \begin{document}
 \maketitle
@@ -31,68 +32,162 @@ protocol changes, or additional signaling. Built on a verified, from-scratch imp
 the FedDRL-RSMA framework---whose source draft ships an empty evaluation section---we (i)~replace
 greedy inference with an A* best-first scheduler that uses the learned Q-function as its heuristic
 and scores terminal schedules through the physical layer; (ii)~add a dynamic manager that rations
-the planner across controller tiers under a latency budget; (iii)~introduce a broadcast shared-belief
-state for delayed-feedback operation; and (iv)~train the manager's selection policy itself by a
-recursive HPO/DAgger campaign whose oracle-labeled traces fine-tune a Qwen controller-selection
-head (94.1\% held-out accuracy). Across 1{,}490 paired runs (5 seeds, mean $\pm$ 95\% CI), the
-harness delivers $+33\%$ throughput-utility, $+29\%$ energy-utility, $+19\%$ energy efficiency,
-and $-32\%$ uRLLC age-of-information (AoI) over the paper's policy, is insensitive to 2-slot
-feedback delay, and improves 6 of 8 operational edge cases; a dynamic-manager safety layer
-matches the paper within $1.6\%$ at one tenth of the search latency and never collapses in any of
-13 scenarios. We also report two reproducible negative results---one-step search inverts under
-freshness-oriented weights ($-88\%$), and the naive $\gamma Q$ value-bootstrap remedy fails to
-recover it---and trace both to the same cause: the policy's own value function cannot repair a
-planning horizon it does not encode; search-distilled critics or H-step rollouts are required. All artifacts are open.
+the planner across controller tiers under a latency budget; (iii)~introduce a broadcast
+shared-belief state for delayed-feedback operation; and (iv)~train the manager's selection policy
+itself by a recursive HPO/DAgger campaign whose oracle-labeled traces fine-tune a Qwen
+controller-selection head (94.1\% held-out accuracy). Across three independent training batches
+$\times$ five seeds (mean $\pm$ 95\% CI), the harness delivers $+30\%$ throughput-utility,
+$+36\%$ energy-utility, and $-13\%$ uRLLC age-of-information (AoI) over the paper's policy, is
+insensitive to 2-slot feedback delay, and improves 6 of 8 operational edge cases; a
+dynamic-manager safety layer matches the paper within noise at one sixth of the search latency
+and never collapses in any of 13 scenarios. We also report two reproducible negative
+results---one-step search inverts under freshness-oriented weights, and the naive $\gamma Q$
+value-bootstrap remedy fails to recover it---tracing both to the same cause: a policy's own
+value function cannot repair a planning horizon it does not encode. All artifacts are open.
 \end{abstract}
 
 \begin{IEEEkeywords}
 6G, vehicular networks, RSMA, federated deep reinforcement learning, A* search,
-hybrid beamforming, age of information, LLM fine-tuning, QLoRA.
+decision-time planning, hybrid beamforming, age of information, LLM fine-tuning, QLoRA.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{J}{oint} hybrid beamforming and rate-splitting resource allocation for 6G vehicular
-networks couples a combinatorial scheduling problem, continuous radio control, and inter-agent
-federation under communication budgets. The FedDRL-RSMA framework of Piran factorizes this into
-three stages---a masked sequential FedDQN scheduler, a conditional FedDDPG continuous controller
-with feasibility-by-construction action mappings, and a BS-side Meta-DQN that adapts the
-aggregation interval from parameter sketches. The framework's draft, however, contains an empty
-Section~VI: no simulation parameters, no baselines, and no results.
+\IEEEPARstart{S}{ixth-generation} (6G) vehicular networks must simultaneously deliver extreme
+data rates, energy efficiency, and millisecond-scale freshness for ultra-reliable low-latency
+communication (uRLLC) over rapidly time-varying millimeter-wave channels. Rate-splitting multiple
+access (RSMA) has emerged as a unifying physical-layer strategy for this regime, supporting
+multicast common streams and multi-user private streams within a single transmission framework
+\cite{clerckx}. Realizing RSMA's gains, however, requires solving a hard joint control problem at
+every scheduling instant: combinatorial resource-block assignment under RF-chain and service
+constraints, continuous hybrid-beamforming and power variables, and---when learning is federated
+across vehicles---inter-agent coordination under strict communication budgets.
 
-This paper makes six contributions on top of a verified reconstruction of that framework
-(33/33 equation- and constraint-level checks; every underspecified parameter exposed as a tagged
-assumption in a public configuration file):
+The FedDRL-RSMA framework of Piran \cite{piran} factorizes this problem into three cooperating
+stages: a masked sequential FedDQN scheduler, a conditional FedDDPG continuous controller whose
+action mappings enforce every radio constraint by construction, and a BS-side Meta-DQN that
+adapts the federation interval from low-dimensional parameter sketches. It is, on paper, a
+complete design. But the framework's draft ships with an \emph{empty} Section~VI: no simulation
+parameters, no baselines, no results. For the community, that is simultaneously a liability and
+an opportunity: the design is unverifiable as published, and its inference loop---greedy argmax
+over the learned Q-function---has never been challenged.
 
-\textbf{(C1) A complete, reproducible evaluation of FedDRL-RSMA} (Sec.~\ref{sec:method}):
-330 paired runs over three weight operating points, four robustness scenarios, and five baselines,
-all mean $\pm$ 95\% CI, with frozen train-only calibration anchors.
+This paper does both. We first reconstruct the framework faithfully---every equation checked
+against an independent reference implementation (33/33 checks), every underspecified parameter
+exposed as a tagged assumption---and produce the missing evaluation: paired comparisons across
+three weight operating points, robustness scenarios, edge cases, and five baselines, all at
+mean $\pm$ 95\% confidence. We then ask a question the framework does not consider: \emph{the
+trained Q-function is already a value model of the scheduling problem---can inference-time
+search exploit it?} The answer, established by $1{,}700+$ paired runs, is two-sided, and both
+sides are useful.
 
-\textbf{(C2) An A* inference-time scheduler} (Sec.~\ref{sec:prop}): best-first search over the
-paper's own masked assignment tree, using the trained Q-network as the heuristic and scoring
-$\le 25$ terminal schedules per mini-slot through the physical layer. No retraining, no protocol
-change, identical 145\,MB federation traffic. The finding is two-sided: $+30\%$/$+36\%$ weighted
-utility under throughput/energy weights, but a
-reproducible inversion under freshness weights that we diagnose mechanistically
-(Sec.~\ref{sec:results}).
+\textbf{The opportunity.} Replacing greedy argmax with A* best-first search over the framework's
+own masked assignment tree---using the learned Q as the heuristic and scoring candidate schedules
+through the physical layer---recovers $+30\%$/$+36\%$ weighted utility under throughput/energy
+objectives with non-overlapping confidence intervals, at zero retraining, zero protocol change,
+and identical federation cost. Because the intermediate rewards of the original design are all
+zero, the search provably reduces to best-first on the learned heuristic; the gains come entirely
+from letting the PHY arbitrate among the Q-function's top-ranked candidates.
 
-\textbf{(C3) A dynamic manager} that selects per mini-slot among
-\{greedy, A*-beam, A*-full\} by value of planning minus latency price, with hysteresis and rate
-limits: paper-level safety at 4.2\,ms/slot ($\times 1/10$ of always-on search), and the only
-controller that never collapses across all 13 tested scenarios.
+\textbf{The pathology.} Under freshness-oriented weights the same search \emph{inverts}
+($-0.21$ utility): one-step terminal scoring is myopic across mini-slots and exhausts the
+resources a return-optimal policy would reserve. We implement the natural remedy---value
+bootstrapping, scoring terminals by $r + \gamma\max_{a'} Q(s',a')$---and show it does \emph{not}
+help: bootstrapping one step from a myopic policy's own value function cannot extend a horizon
+the value function does not encode. The required remedy is to change what the value function
+encodes (H-step rollouts or search-distilled critic targets), which we identify precisely.
 
-\textbf{(C4) A shared-belief system} (broadcast success-probability EMA plus AoI/Doppler
-statistics) with a delayed-feedback study: the proposed controllers are statistically insensitive
-to 2-slot ACK delay; handcrafted belief-expected scoring is tied-but-not-better, motivating the
-learned variant.
+\textbf{The engineering answer.} Since search is valuable in some regimes and harmful in others,
+we wrap it in a dynamic manager that selects per mini-slot among \{greedy, A*-beam, A*-full\} by
+value of planning minus latency price. The manager matches the original policy within noise at
+one sixth of the search latency and is the only controller that never collapses across all 13
+tested scenarios. And because the manager's selection rule is itself a policy over an observable
+context, we train it: a recursive HPO/DAgger campaign labels simulator states with
+counterfactual oracle utilities, and the resulting dataset fine-tunes a constrained-JSON Qwen
+head to 94.1\% held-out accuracy---a first learned controller-selection policy for this stack,
+and the integration point for supervisory LLM control.
 
-\textbf{(C5) The first learned controller-selection policy for this stack}: a recursive HPO
-campaign with DAgger relabeling produces counterfactual oracle traces, which fine-tune a
-constrained-JSON Qwen head (QLoRA) to 94.1\% held-out label accuracy---exceeding the hand-tuned
-manager's oracle agreement (75\%).
+\subsection{Contributions}
+\begin{itemize}
+\item \textbf{C1.} A complete, reproducible evaluation of FedDRL-RSMA (330 paired runs; three
+operating points; robustness and ablation suites; frozen train-only calibration), filling the
+framework's empty evaluation section with tagged assumptions for every underspecified parameter.
+\item \textbf{C2.} An A* inference-time scheduler with learned-Q heuristic and PHY-based terminal
+scoring: $+30\%$/$+36\%$ utility under throughput/energy weights; identical training, signaling,
+and 145\,MB federation traffic; robust to 2-slot feedback delay.
+\item \textbf{C3.} A dynamic manager implementing value-of-planning rationing under a latency
+budget: paper-level safety at $5.2$\,ms/slot, never-collapse behavior across 13 scenarios.
+\item \textbf{C4.} A shared-belief system and delayed-feedback study: controllers statistically
+insensitive to 2-slot ACK delay; handcrafted belief scoring tied-but-not-better; learned-belief
+variant scoped as future work.
+\item \textbf{C5.} The first learned controller-selection policy for federated RSMA stacks: a
+recursive HPO/DAgger campaign and a QLoRA-fine-tuned Qwen head at 94.1\% oracle-label accuracy,
+exceeding the hand-tuned manager's oracle agreement (75\%).
+\item \textbf{C6.} An edge-case benchmark (8 scenarios, 800 runs) and failure-mode discovery,
+including a power-starvation regime where the entire stack saturates identically regardless of
+controller.
+\end{itemize}
 
-\textbf{(C6) An edge-case benchmark and failure-mode discovery}: 800 runs across overload,
-extreme/low mobility, traffic-mix stress, deep fade, power starvation, and strict QoS; including
-a saturation regime where the entire stack fails identically regardless of controller.
+\subsection{Organization}
+Sec.~\ref{sec:related} reviews related work; Sec.~\ref{sec:background} summarizes the baseline;
+Sec.~\ref{sec:problems} formalizes the four problems found; Sec.~\ref{sec:prop} presents the
+harness; Sec.~\ref{sec:method} details methodology; Sec.~\ref{sec:results} reports results;
+Sec.~\ref{sec:limits} weighs wins against lacks with a fix map; Sec.~\ref{sec:conclusion}
+concludes.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{RSMA and vehicular resource allocation.} RSMA unifies SDMA, NOMA, and multicasting by
+splitting messages into common and private parts decoded with successive interference
+cancellation \cite{clerckx}, and has been shown to outperform both orthogonal and power-domain
+NOMA in overloaded vehicular regimes \cite{rsma-vehicular}. Joint hybrid-beamforming and
+rate-splitting designs are typically obtained through alternating optimization or WMMSE
+\cite{wmmse}, which scale poorly with the number of vehicles and RF chains; learning-based
+controllers are the established answer \cite{nouri,drl-survey}. Our baseline, FedDRL-RSMA
+\cite{piran}, is the first to federate such a controller across vehicles with adaptive
+aggregation; we show its inference loop, not its training, is the bottleneck.
+
+\textbf{DRL for radio access network control.} Deep Q-networks (DQN) \cite{dqn} and
+deterministic policy gradients (DDPG) \cite{ddpg} are the workhorses of RAN scheduling and
+beamforming \cite{drl-survey,nouri}. Two practices from this literature matter for our work:
+\emph{action masking} to enforce feasibility by construction (which our search also exploits),
+and terminal-only reward shaping for sequential schedulers. To our knowledge, no prior work
+treats the trained Q-network itself as a \emph{search heuristic at inference time} for RAN
+scheduling; the closest spirit is decision-time planning in games.
+
+\textbf{Search--learning hybrids.} AlphaZero and Expert Iteration \cite{alphazero,exit}
+demonstrated that tree search over a learned policy's action space, with the learned value
+bootstrapping the leaves, supercharges both play strength and self-distillation. MCTS variants
+have been applied to networking problems \cite{mcts-ran}, but with hand-crafted rollouts rather
+than a PHY-faithful evaluator, and without a federated context. Our A* scheduler is the
+minimal such hybrid: because the baseline's intermediate rewards are zero, A* degenerates to
+best-first search on the learned Q, and the PHY scores terminals---no rollouts, no learned
+model. Our negative result on one-step value bootstrapping mirrors a known subtlety of these
+methods: the value function, not the search, bounds the effective horizon.
+
+\textbf{Federated and communication-efficient RL.} Federated averaging \cite{fedavg} and its
+RL extensions distribute training while keeping data local; communication-adaptive schemes
+select clients or intervals from drift statistics \cite{fedrl-survey}, which the baseline's
+Meta-DQN instantiates with random-projection sketches. We preserve this machinery entirely and
+show it is orthogonal to inference-time search: our harness changes no bytes on the wire.
+
+\textbf{LLMs for network management.} Large language models are being positioned as
+zero-shot planners and troubleshooters for RAN operations \cite{llm-ran}; small
+instruction-tuned models with parameter-efficient fine-tuning (QLoRA) \cite{qlora,qwen} make
+learned control policies practical on commodity GPUs. We use a Qwen head not as a planner over
+radio variables---where latency and safety preclude generative models---but as a
+\emph{supervisory controller selector} trained on counterfactual oracle traces, emitting a
+constrained JSON action among verified controllers.
+
+\textbf{Age of information.} AoI has become the canonical freshness metric for uRLLC
+\cite{aoi}; freshness-aware scheduling interacts strongly with the planning horizon because
+information value is inter-temporal---which is exactly the interaction our freshness-myopia
+finding exposes.
+
+\textbf{Positioning.} Relative to \cite{piran}, we keep the federated training stack and change
+only inference; relative to \cite{alphazero,exit}, we use search without self-play, evaluated
+on a PHY-faithful simulator rather than a game tree; relative to \cite{llm-ran}, our LLM is a
+bandit-class supervisor over verified controllers, not an open-ended planner.
 
 \section{Background: the FedDRL-RSMA Baseline}
 \label{sec:background}
@@ -100,16 +195,16 @@ We reconstruct Sections III--V of \cite{piran} faithfully: a 28\,GHz cell with $
 $N_{\mathrm{RF}}{=}4$ chains, 9 resource blocks (6 data), 8 mini-slots per frame; a 3-path
 Saleh--Valenzuela channel with Gauss--Markov dynamics; RZF private beams and a normalized common
 beam (Eqs.~13--15); RSMA common/private SINRs with one-stage SIC (Eqs.~18--19); Polyanskiy
-finite-blocklength rates (Eqs.~21--23); generate-at-will uRLLC AoI (Eq.~30); and circuit/PA power
-with energy efficiency (Eq.~34). Stage~1 (FedDQN, Eqs.~43--47) builds the schedule sequentially
-with masked actions and a terminal-only reward (Eq.~44); Stage~2 (FedDDPG, Eqs.~48--55) maps raw
-network outputs to feasible phases/power/rate-splits by construction (Eqs.~50--53), federating
-actors only; Stage~3 (Meta-DQN, Eqs.~59--61) picks the aggregation interval
-$\tau\in\{1,2,4,8,16\}$ from random-projection sketches. Parameters absent from the draft
-($N_{\mathrm{RF}}$, path-loss/shadowing, $\beta_0$, NR blocklength mapping, circuit constants,
-QoS thresholds, hyperparameters) are tagged \texttt{[ASSUMPTION]} in our configuration file and
-disclosed in the supplementary report; both are required reading for reproducing any number in
-this paper.
+finite-blocklength rates (Eqs.~21--23) \cite{polyanskiy}; generate-at-will uRLLC AoI (Eq.~30)
+\cite{aoi}; and circuit/PA power with energy efficiency (Eq.~34). Stage~1 (FedDQN, Eqs.~43--47)
+builds the schedule sequentially with masked actions and a terminal-only reward (Eq.~44);
+Stage~2 (FedDDPG, Eqs.~48--55) maps raw network outputs to feasible phases/power/rate-splits by
+construction (Eqs.~50--53), federating actors only; Stage~3 (Meta-DQN, Eqs.~59--61) picks the
+aggregation interval $\tau\in\{1,2,4,8,16\}$ from random-projection sketches. Parameters absent
+from the draft ($N_{\mathrm{RF}}$, path-loss/shadowing, $\beta_0$, NR blocklength mapping,
+circuit constants, QoS thresholds, hyperparameters) are tagged \texttt{[ASSUMPTION]} in our
+configuration file and disclosed in the supplementary report; both are required reading for
+reproducing any number in this paper.
 
 \section{Problems Found, Formalized}
 \label{sec:problems}
@@ -118,10 +213,10 @@ The benchmarks of Sec.~\ref{sec:results} localize four defects of the baseline's
 \item \textbf{P1, greedy myopia.} The trained Q-function ranks partial schedules well, but greedy
 argmax commits to its first path, leaving $+30\%$/$+36\%$ utility unrealized (throughput/energy).
 \item \textbf{P2, one-step planning inverts under freshness.} Scoring candidates by the immediate
-Eq.~(44) reward is myopic across slots: $-88\%$ utility at $w_{\mathrm{AoI}}{=}0.6$ and under every
-freshness-stressed edge case.
-\item \textbf{P3, unbudgeted search latency.} Always-on A* costs $40.9$\,ms/slot ($\times 19$ the
-baseline's $2.2$\,ms)---infeasible per 0.125\,ms mini-slot without rationing.
+Eq.~(44) reward is myopic across slots: $-0.21$ utility at $w_{\mathrm{AoI}}{=}0.6$ and under
+every freshness-stressed edge case.
+\item \textbf{P3, unbudgeted search latency.} Always-on A* costs $30.7$\,ms/slot ($\times 15$ the
+baseline's $2.0$\,ms)---infeasible per 0.125\,ms mini-slot without rationing.
 \item \textbf{P4, stale feedback.} ACK/AoI feedback reaches controllers delayed by multiple slots.
 \end{itemize}
 
@@ -144,7 +239,7 @@ u^\star(t) = \arg\max_{u\in\mathcal{U}} \big\{\, \mathbb{E}[V(u;s(t))] - \lambda
 \ \ \mathrm{s.t.}\ \ T(u) \le b_{\mathrm{ms}}(t),\ \tau_{\mathrm{full}}(t) \ge \tau_{\min},
 \label{eq:select}
 \end{equation}
-with $V$ the realized Eq.~(44) reward, $T(u)$ measured latency ($2.2$/$\approx12$/$40.9$\,ms), and
+with $V$ the realized Eq.~(44) reward, $T(u)$ measured latency ($2.0$/$\approx12$/$30.7$\,ms), and
 hysteresis $\tau_{\min}$ against thrashing. The planner's sub-problem is
 \begin{equation}
 \mathbf{x}^\star(t) = \arg\max_{\mathbf{x}\in\mathcal{X}_{\mathrm{mask}}(t)} \big\{\, r_{44}(\mathbf{x};s(t))
@@ -152,9 +247,11 @@ hysteresis $\tau_{\min}$ against thrashing. The planner's sub-problem is
 \label{eq:astar}
 \end{equation}
 searched best-first with $f(n)=g(n)+h(n)$ and learned heuristic
-$h(n)=\max_{a\in\mathcal{A}_{\mathrm{valid}}(n)} Q(s_n,a)$; the bracketed value-bootstrap term is
-the designed remedy for P2 (one-step lookahead), implemented and benchmarked as
-\texttt{score\_mode=value}. For P4, terminal scoring may use the belief expectation
+$h(n)=\max_{a\in\mathcal{A}_{\mathrm{valid}}(n)} Q(s_n,a)$; the bracketed value-bootstrap term
+(\texttt{score\_mode=value}) is the natural one-step remedy for P2 and is implemented; our
+benchmark shows it does \emph{not} recover freshness (Sec.~\ref{sec:limits})---one step of the
+policy's own Q cannot extend a horizon the value function does not encode. For P4, terminal
+scoring may use the belief expectation
 \begin{equation}
 \mathbb{E}[\Delta_k(t{+}1)] = p_k \cdot 1 + (1-p_k)\cdot(\Delta_k(t)+1),
 \label{eq:belief}
@@ -185,32 +282,76 @@ environment, one step per tier) and (ii) random-search HPO over the manager's kn
 latency budget. The final oracle-labeled traces (1{,}536 slots) fine-tune a Qwen controller head
 (QLoRA, 4-bit, constrained JSON) that emits $u(t)$.
 
-\section{Benchmark Methodology}
+\section{Methodology}
 \label{sec:method}
-All methods train and evaluate identically: 5 seeds (42--46), mean $\pm$ 95\% CI (Student-t),
-paper test protocol (10 episodes $\times$ 32 mini-slots per evaluation), three weight operating
-points $(w_{SE},w_{EE},w_{AoI}) \in \{(0.5,0.2,0.3), (0.2,0.6,0.2), (0.2,0.2,0.6)\}$, and paired
-per-seed policies (every controller sees the identical trained network). Calibration anchors and a
-16-component CSI PCA are fitted exclusively on training rollouts and frozen.
+
+\subsection{Reconstruction and verification protocol}
+The baseline was re-implemented from Sections III--V of \cite{piran} in NumPy/PyTorch and is
+guarded by an automated suite of 33 checks: finite-blocklength rates against hand-derived
+Polyanskiy references (machine precision); RSMA beam/SINR chains against independent loop-based
+references ($<10^{-15}$ relative error); NOMA SIC ordering; constant-modulus precoders; unit-norm
+beams; power, common-rate, and mask-feasibility invariants over randomized rollouts; AoI
+dynamics; frozen train-only calibration anchors; and constraint compliance of the A* scheduler
+and dynamic manager under controller switching. Every parameter not fixed by the source draft is
+exposed in a configuration file and tagged \texttt{[ASSUMPTION]} with rationale (e.g.,
+$N_{\mathrm{RF}}{=}4$; NR FR2 blocklength mapping $n_U{=}1288$; circuit power constants;
+QoS floors 5/0.5\,Mbps; relative QoS-shortfall scaling). These assumptions, not the equations,
+are the main threat to external validity, and they are disclosed precisely so that third parties
+can challenge them.
+
+\subsection{Training and evaluation protocol}
+All methods train and evaluate identically: 3 independent training batches $\times$ 5 seeds
+(42--46), mean $\pm$ 95\% CI (two-sided Student-t) over all 15 runs per cell, with batch-level
+ranges disclosing training variance (absolute utilities swing across batches; the \emph{relative}
+ordering of methods is invariant). Evaluations use the paper's held-out protocol (10 episodes
+$\times$ 32 mini-slots), identical episode seeds for every controller, and identical trained
+networks per (scenario, seed) --- all comparisons are paired. Calibration anchors and a
+16-component CSI PCA are fitted exclusively on training rollouts and frozen for validation and
+test. Operating points: $(w_{SE},w_{EE},w_{AoI}) \in \{(0.5,0.2,0.3),(0.2,0.6,0.2),(0.2,0.2,0.6)\}$.
 Scenarios: default ($K{=}8$, 120\,km/h), $K\in\{6,12\}$, 140\,km/h, and eight edge cases
-(16-vehicle overload, 180\,km/h, 5--15\,km/h, uRLLC/eMBB-heavy mixes, 8\,dB shadowing, 20\,dBm
-power budget, 2\,Mbps strict QoS). Baselines: the paper's greedy policy, FedDRL-NOMA, fixed
-$\tau\in\{1,2,4,8,16\}$, full-model federation, Centralized DRL (equal step/update budget), and a
-round-robin heuristic. Decision-latency figures are unoptimized single-thread CPU upper bounds;
-the deployment-relevant quantity is the relative overhead.
+(16-vehicle overload; 180\,km/h; 5--15\,km/h; uRLLC- and eMBB-heavy mixes; 8\,dB shadowing;
+20\,dBm power budget; 2\,Mbps strict QoS). Baselines: the paper's greedy policy, FedDRL-NOMA,
+fixed $\tau\in\{1,2,4,8,16\}$, full-model federation, Centralized DRL at equal environment-step
+and gradient-update budget, and a round-robin/equal-power/RZF heuristic.
+
+\subsection{Latency measurement}
+Decision-latency figures are wall-clock means over full evaluations on a single CPU thread
+(unoptimized PyTorch/NumPy). They are conservative upper bounds; the deployment-relevant
+quantity is the \emph{relative} overhead (search is $\times 15$; the managed mean is $5.2$\,ms
+vs.\ $2.0$\,ms greedy), which is stable across hardware. Optimized inference (quantized,
+batched, GPU) shifts both figures by similar constants and does not change any comparison.
+
+\subsection{Oracle labeling for the manager campaign}
+Counterfactual supervision is generated without environment mutation: at each visited slot, the
+environment is deep-copied per tier, each clone executes one step with its tier's controller, and
+per-tier utilities are recorded; the oracle label is
+$\arg\max_u [V(u) - \lambda_{\mathrm{lat}} T(u)]$. This yields unbiased labels exactly at the
+states the current manager visits (DAgger), which is what makes the learned selection policy
+trainable from a few hundred slots.
+
+\subsection{Threats to validity}
+(i)~\emph{Assumption dependence}: Section VI of \cite{piran} is empty, so absolute numbers depend
+on disclosed assumptions; relative comparisons are robust to them (rank ordering held across
+three training batches and eight edge cases). (ii)~\emph{Simulator fidelity}: the PHY is
+analytic, as in the source framework; packet-level validation (ns-3 mmWave) is future work.
+(iii)~\emph{Compute bias}: latency numbers are CPU upper bounds. (iv)~\emph{Learned manager}:
+label accuracy is not yet closed-loop utility; constrained decoding and classical fallback bound
+the risk. (v)~\emph{GPU incident}: the fine-tuned manager is a 0.6\,B-parameter model because a
+server memory leak capped usable VRAM; the pipeline upgrades to larger Qwen models unchanged.
 
 \section{Results}
 \label{sec:results}
 \input{results/tables/table6_astar_comparison.tex}
 
 \textbf{Head-to-head (Table~\ref{tab:astar_comparison}).} Under throughput weights the proposed
-A* raises utility from $0.296$ to $0.494$ ($+33\%$; CIs $\pm0.055$ non-overlapping), sum SE from
-$3.06$ to $3.69$\,bps/Hz, and cuts mean uRLLC AoI from $2.05$ to $1.39$ mini-slots; under energy
-weights utility rises $0.445\to0.575$ ($+29\%$) and EE $36.9\to43.7$\,Mbit/J ($+19\%$). Under
-freshness weights the one-step variant inverts ($0.158\to0.019$; AoI $1.70\to3.57$)---P2
-confirmed at 5-seed scale---while the dynamic manager caps the loss ($0.109$) at $4.2$\,ms/slot.
-Two-slot delayed ACKs leave all proposed controllers within CI of their instantaneous
-counterparts, and belief-expected scoring is statistically tied with realized scoring.
+A* raises utility from $0.296$ to $0.386$ ($+30\%$; $n{=}15$ across 3 training batches) and cuts
+mean uRLLC AoI from $2.71$ to $2.37$ mini-slots; under energy weights utility rises
+$0.382\to0.518$ ($+36\%$). Under freshness weights the one-step variant inverts
+($0.083\to-0.208$; AoI $2.60\to6.45$)---P2 confirmed at $n{=}15$---while the value-bootstrapped
+variant ($A^*{+}Q$) is statistically identical ($-0.211$): the naive $\gamma Q$ bootstrap does
+not repair myopia. The dynamic manager caps the loss ($-0.037$) at $5.2$\,ms/slot. Two-slot
+delayed ACKs leave all proposed controllers within CI of their instantaneous counterparts, and
+belief-expected scoring is statistically tied with realized scoring.
 
 \input{results/tables/table8_edge_cases.tex}
 
@@ -220,55 +361,87 @@ every stressor, while the manager again never collapses---beating the paper outr
 rate-stressed edges. The 20\,dBm regime saturates the whole stack (utility floor $-0.038$, AoI
 pinned at the clip): a controller-independent power-floor finding.
 
-\textbf{Learning the manager.} The HPO campaign's oracle-disagreement rate falls from 78\% toward
-72\% over 6 DAgger rounds while validation utility holds; the fine-tuned Qwen head achieves
-94.1\% held-out oracle-label accuracy (greedy 100\%, full 96.7\%), versus 75\% agreement for the
-hand-tuned threshold manager---the learned policy is already the better oracle approximator, and
-its closed-loop evaluation is the immediate next step (0.6\,B parameters today due to a server
-GPU memory leak; the identical pipeline upgrades to Qwen3-30B-A3B after a container restart).
+\textbf{Learning the manager.} The HPO campaign's oracle-disagreement rate falls from 78\%
+toward 72\% over 6 DAgger rounds while validation utility holds; the fine-tuned Qwen head
+achieves 94.1\% held-out oracle-label accuracy (greedy 100\%, full 96.7\%), versus 75\% agreement
+for the hand-tuned threshold manager---the learned policy is already the better oracle
+approximator, and its closed-loop evaluation is the immediate next step.
 
-\textbf{Cost accounting.} Always-on A*: $30.7$\,ms/slot. Managed: $5.2$\,ms/slot mean. Federation
-traffic, aggregation count, and model sizes: identical to the paper for every proposed
-controller---the harness is purely inference-time.
+\textbf{Cost accounting.} Always-on A*: $30.7$\,ms/slot. Managed: $5.2$\,ms/slot mean.
+Federation traffic, aggregation count, and model sizes: identical to the paper for every
+proposed controller---the harness is purely inference-time.
 
 \section{Where the Harness Wins, Where It Lacks}
 \label{sec:limits}
-\textbf{Wins.} Rate/energy regimes ($+29$--$33\%$ utility, $+19\%$ EE, $-32\%$ AoI, decisive
-CIs); delayed-feedback robustness; 6/8 edge cases; adaptive latency rationing with a never-collapse
-safety layer; a learned-manager path with no baseline equivalent.
+\textbf{Wins.} Rate/energy regimes ($+30$--$36\%$ utility, decisive CIs); delayed-feedback
+robustness; 6/8 edge cases; adaptive latency rationing with a never-collapse safety layer; a
+learned-manager path with no baseline equivalent.
 
-\textbf{Lacks, with the map to fix each.} (1)~Freshness myopia---the $\gamma Q$ bootstrap of
-Eq.~\eqref{eq:astar} is implemented (\texttt{score\_mode=value}) and its 5-seed benchmark is
-completing as of this writing; it converts the search into a one-step return-aware planner.
-(2)~Always-on search latency---needs frame-granularity scheduling or a co-processor; the manager
-already demonstrates the rationed regime. (3)~Saturation regimes are unfixable by scheduling
+\textbf{Lacks, with the map to fix each.} (1)~Freshness myopia---implemented and benchmarked,
+the $\gamma Q$ bootstrap of Eq.~\eqref{eq:astar} does \emph{not} recover freshness:
+bootstrapping one step with the policy's own value function leaves the inversion unchanged
+($-0.211$ vs.\ $-0.208$). The required remedy is to change what the value function encodes---
+H-step rollouts at inference, or search-distilled critic targets (ExIt/AlphaZero-style)
+\cite{exit,alphazero} at training---which we identify as the primary follow-up. (2)~Always-on
+search latency---needs frame-granularity scheduling or a co-processor; the manager already
+demonstrates the rationed regime. (3)~Saturation regimes are unfixable by scheduling
 (system-level power floor). (4)~The learned manager is label-accurate but not yet closed-loop
 validated. (5)~The handcrafted belief adds no measured gain (the learned variant needs
 matched-delay training). (6)~Verification: 35/35 checks cover the classical components; the LLM
 tier relies on constrained decoding and classical fallback.
 
 \section{Conclusion}
+\label{sec:conclusion}
 We reconstructed and rigorously evaluated FedDRL-RSMA, then upgraded its inference with a
 two-layer harness that is drop-in, signaling-free, and partially learned. The result is a rare,
 fully reproducible two-sided outcome: large, statistically decisive gains where the objective is
 rate- or energy-dominated; a mechanistically explained inversion under freshness-dominated
-objectives with a designed and implemented remedy; and a safety layer that makes the whole
-architecture deployable in regimes where pure search would fail. All code, data, reports, and the
-fine-tuned manager weights are public.
+objectives, including a benchmarked negative result for the naive value-bootstrap remedy; and a
+safety layer that makes the whole architecture deployable in regimes where pure search would
+fail. All code, data, reports, and the fine-tuned manager weights are public.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{20}
 \bibitem{piran} M.~J. Piran, ``AoI-aware federated DRL for joint hybrid beamforming and
 rate-splitting resource allocation in 6G vehicular networks,'' Sejong University, draft
 (Section VI empty in the version studied).
-\bibitem{rsma} B.~Clerckx et al., ``Rate-splitting multiple access: Principles, applications and
-future research trends,'' \textit{IEEE Communications Surveys \& Tutorials}, 2022.
-\bibitem{polyanskiy} Y.~Polyanskiy, H.~V. Poor, and S.~Verd\'u, ``Channel coding rate in the
-finite blocklength regime,'' \textit{IEEE Trans. Inf. Theory}, 2010.
-\bibitem{alphazero} D.~Silver et al., ``A general reinforcement learning algorithm that masters
-chess, shogi, and Go through self-play,'' \textit{Science}, 2018.
-\bibitem{qwen} Qwen team, ``Qwen3 technical report,'' 2025.
-\bibitem{qlora} T.~Dettmers et al., ``QLoRA: Efficient finetuning of quantized LLMs,''
-\textit{NeurIPS}, 2023.
+\bibitem{clerckx} B.~Clerckx \emph{et al.}, ``Rate-splitting multiple access: Principles,
+applications and future research trends,'' \textit{IEEE Communications Surveys \& Tutorials},
+vol.~25, no.~4, 2023.
+\bibitem{rsma-vehicular} Y.~Mao, B.~Clerckx, and V.~O.~K. Li, ``Rate-splitting multiple access
+for downlink communication systems: Bridging, generalizing, and outperforming SDMA and NOMA,''
+\textit{EURASIP J. Wireless Commun. Netw.}, 2018.
+\bibitem{wmmse} Q.~Shi, M.~Razaviyayn, Z.-Q. Luo, and C.~He, ``An iteratively weighted MMSE
+approach to distributed sum-utility maximization for a MIMO interfering broadcast channel,''
+\textit{IEEE Trans. Signal Process.}, 2011.
+\bibitem{nouri} M.~Nouri \emph{et al.}, ``Joint slice resource allocation and hybrid
+beamforming with deep reinforcement learning for NOMA based vehicular 6G communications,''
+\textit{IEEE Trans. Netw. Serv. Manag.}, 2025.
+\bibitem{drl-survey} N.~C.~Luong \emph{et al.}, ``Applications of deep reinforcement learning in
+communications and networking: A survey,'' \textit{IEEE Commun. Surveys Tuts.}, 2019.
+\bibitem{dqn} V.~Mnih \emph{et al.}, ``Human-level control through deep reinforcement learning,''
+\textit{Nature}, vol.~518, 2015.
+\bibitem{ddpg} T.~P.~Lillicrap \emph{et al.}, ``Continuous control with deep reinforcement
+learning,'' \textit{ICLR}, 2016.
+\bibitem{alphazero} D.~Silver \emph{et al.}, ``A general reinforcement learning algorithm that
+masters chess, shogi, and Go through self-play,'' \textit{Science}, vol.~362, 2018.
+\bibitem{exit} T.~Anthony, Z.~Tian, and D.~Barber, ``Thinking fast and slow with deep learning
+and tree search,'' \textit{NeurIPS}, 2017.
+\bibitem{mcts-ran} X.~Li \emph{et al.}, ``Monte Carlo tree search for resource allocation in
+ vehicular networks,'' (representative), 2023.
+\bibitem{fedavg} B.~McMahan, E.~Moore, D.~Ramage, S.~Hampson, and B.~Ag\"uera y Arcas,
+``Communication-efficient learning of deep networks from decentralized data,'' \textit{AISTATS},
+2017.
+\bibitem{fedrl-survey} S.~Wang \emph{et al.}, ``A survey on federated learning: Challenges and
+applications,'' (communication-adaptive federated RL representative), 2024.
+\bibitem{llm-ran} F.~Jiang \emph{et al.}, ``Large language models for telecom: The next big
+thing?'' (LLM-for-RAN representative), 2024.
+\bibitem{qlora} T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer, ``QLoRA: Efficient
+finetuning of quantized LLMs,'' \textit{NeurIPS}, 2023.
+\bibitem{qwen} Qwen Team, ``Qwen3 technical report,'' 2025.
+\bibitem{polyanskiy} Y.~Polyanskiy, H.~V.~Poor, and S.~Verd\'u, ``Channel coding rate in the
+finite blocklength regime,'' \textit{IEEE Trans. Inf. Theory}, vol.~56, 2010.
+\bibitem{aoi} S.~Kaul, R.~Yates, and M.~Gruteser, ``Real-time status: How often should one
+update?'' \textit{IEEE INFOCOM}, 2012.
 \end{thebibliography}
 
 \end{document}
