@@ -1,0 +1,1337 @@
+{
+  "default__throughput__s45": {
+    "baseline": {
+      "utility": 0.26240256038215143,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.3351223215183448,
+      "aoi": null,
+      "latency_ms": 48.64379659314485,
+      "thrashing": 0.22916666666666666,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.26240256038215143,
+      "aoi": null,
+      "latency_ms": 48.83068810158875,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.08235308458283373,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.3293110300909882,
+      "aoi": null,
+      "latency_ms": 52.52028412360232,
+      "thrashing": 0.22916666666666666,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.3177545165975683,
+      "aoi": null,
+      "latency_ms": 48.323204702076815,
+      "thrashing": 0.1875,
+      "regret_to_oracle": 0.017152476329633574,
+      "headroom": 0.7634285832252267
+    },
+    "windowed-W4": {
+      "utility": 0.31337318331532066,
+      "aoi": null,
+      "latency_ms": 49.075348103845805,
+      "thrashing": 0.125,
+      "regret_to_oracle": 0.015195624387460251,
+      "headroom": 0.7703417527395041
+    },
+    "windowed-W8": {
+      "utility": 0.3069806578323206,
+      "aoi": null,
+      "latency_ms": 49.545798164520725,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.015458365668758897,
+      "headroom": 0.7425170493781927
+    },
+    "windowed-W16": {
+      "utility": 0.2842820178396989,
+      "aoi": null,
+      "latency_ms": 48.07127937965561,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.021852768048480933,
+      "headroom": 0.5003051457907499
+    },
+    "ema": {
+      "utility": 0.2919358406936978,
+      "aoi": null,
+      "latency_ms": 47.567746461330294,
+      "thrashing": 0.07291666666666667,
+      "regret_to_oracle": 0.01725316725219186,
+      "headroom": 0.6312357926152128
+    },
+    "subset": {
+      "utility": 0.281377555090017,
+      "aoi": null,
+      "latency_ms": 46.84718575542016,
+      "thrashing": 0.20833333333333334,
+      "regret_to_oracle": 0.05771736292214528,
+      "headroom": 0.2474170216465008
+    },
+    "batched-oracle": {
+      "utility": 0.1346179915156078,
+      "latency_ms": 19.29097034735605,
+      "thrashing": 0.0625,
+      "regret_to_oracle": -0.7760727126915689,
+      "headroom": 0.14137693137379218
+    }
+  },
+  "default__freshness__s43": {
+    "baseline": {
+      "utility": 0.11542594609489937,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.17067137259015253,
+      "aoi": null,
+      "latency_ms": 56.73568164153645,
+      "thrashing": 0.125,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.11542594609489937,
+      "aoi": null,
+      "latency_ms": 56.33430391511259,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.028798398935995246,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.17067137259015253,
+      "aoi": null,
+      "latency_ms": 59.76185760421989,
+      "thrashing": 0.125,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.14848937258904585,
+      "aoi": null,
+      "latency_ms": 54.499238385081604,
+      "thrashing": 0.125,
+      "regret_to_oracle": 0.02064169089068894,
+      "headroom": 0.6156475975505922
+    },
+    "windowed-W4": {
+      "utility": 0.12658898810481048,
+      "aoi": null,
+      "latency_ms": 54.29179970330248,
+      "thrashing": 0.10416666666666667,
+      "regret_to_oracle": 0.03129575599088052,
+      "headroom": 0.2629146969658203
+    },
+    "windowed-W8": {
+      "utility": 0.10776589224427353,
+      "aoi": null,
+      "latency_ms": 52.798122987345174,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.039489957590976614,
+      "headroom": -0.24065589117428512
+    },
+    "windowed-W16": {
+      "utility": 0.105440812564824,
+      "aoi": null,
+      "latency_ms": 55.00272520293947,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.03784696069423763,
+      "headroom": -0.3583804275018587
+    },
+    "ema": {
+      "utility": 0.13510891201212816,
+      "aoi": null,
+      "latency_ms": 55.44170490854109,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.019411562509048744,
+      "headroom": 0.5034711175592238
+    },
+    "subset": {
+      "utility": 0.1651551429926583,
+      "aoi": null,
+      "latency_ms": 54.44398305068413,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.002503686534781814,
+      "headroom": 0.9520668519474841
+    },
+    "batched-oracle": {
+      "utility": -0.21866655421217307,
+      "latency_ms": 24.937611849357683,
+      "thrashing": 0.25,
+      "regret_to_oracle": -0.4199189083026125,
+      "headroom": 0.4430867974837445
+    }
+  },
+  "default__freshness__s44": {
+    "baseline": {
+      "utility": 0.1702240221956084,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.16535888133851093,
+      "aoi": null,
+      "latency_ms": 57.24260356995122,
+      "thrashing": 0.2916666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.1702240221956084,
+      "aoi": null,
+      "latency_ms": 56.06692631166273,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.007059253559502404,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.16535888133851093,
+      "aoi": null,
+      "latency_ms": 59.565650022705086,
+      "thrashing": 0.2916666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.13856396655375766,
+      "aoi": null,
+      "latency_ms": 53.7068902728303,
+      "thrashing": 0.15625,
+      "regret_to_oracle": 0.0172115385467271,
+      "headroom": 2.1912321820580467
+    },
+    "windowed-W4": {
+      "utility": 0.1678905710504608,
+      "aoi": null,
+      "latency_ms": 54.50210709144206,
+      "thrashing": 0.0625,
+      "regret_to_oracle": 0.007898936453044361,
+      "headroom": -0.41927181836896266
+    },
+    "windowed-W8": {
+      "utility": 0.16898987093819184,
+      "aoi": null,
+      "latency_ms": 52.77321735047735,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.007967911795821942,
+      "headroom": -0.1832781623845519
+    },
+    "windowed-W16": {
+      "utility": 0.16883498794337762,
+      "aoi": null,
+      "latency_ms": 62.548716848444506,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.007832673991708908,
+      "headroom": -0.21556671514712514
+    },
+    "ema": {
+      "utility": 0.17019011283294838,
+      "aoi": null,
+      "latency_ms": 60.205207579808,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.005902649437741415,
+      "headroom": -0.005777962940289411
+    },
+    "subset": {
+      "utility": 0.16277671541833635,
+      "aoi": null,
+      "latency_ms": 55.32734819280449,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.005827952406774577,
+      "headroom": 4.5989357937657696
+    },
+    "batched-oracle": {
+      "utility": -0.04566650821514154,
+      "latency_ms": 24.591797089669853,
+      "thrashing": 0.17708333333333334,
+      "regret_to_oracle": -0.5000599312216093,
+      "headroom": 0.3015439502874569
+    }
+  },
+  "default__freshness__s46": {
+    "baseline": {
+      "utility": 0.031490985569525475,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.0830587968598901,
+      "aoi": null,
+      "latency_ms": 57.92196546099149,
+      "thrashing": 0.2916666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.031490985569525475,
+      "aoi": null,
+      "latency_ms": 57.06322659292103,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.01971334117323478,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.0830587968598901,
+      "aoi": null,
+      "latency_ms": 61.42499721803082,
+      "thrashing": 0.2916666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.07448865067689824,
+      "aoi": null,
+      "latency_ms": 55.59825427674999,
+      "thrashing": 0.17708333333333334,
+      "regret_to_oracle": 0.0210707860802853,
+      "headroom": 0.67112072026576
+    },
+    "windowed-W4": {
+      "utility": 0.0801649903340965,
+      "aoi": null,
+      "latency_ms": 55.644803399142496,
+      "thrashing": 0.125,
+      "regret_to_oracle": 0.01604995961961207,
+      "headroom": 0.752024466172312
+    },
+    "windowed-W8": {
+      "utility": 0.042088438635517034,
+      "aoi": null,
+      "latency_ms": 63.829949455490954,
+      "thrashing": 0.0625,
+      "regret_to_oracle": 0.013323270853253537,
+      "headroom": 0.44302392777776783
+    },
+    "windowed-W16": {
+      "utility": 0.04274760848010594,
+      "aoi": null,
+      "latency_ms": 56.45651637557118,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.011332021601159531,
+      "headroom": 0.49833104880330725
+    },
+    "ema": {
+      "utility": 0.04522144917011812,
+      "aoi": null,
+      "latency_ms": 55.300241670920514,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.010784291111702855,
+      "headroom": 0.5600897811025641
+    },
+    "subset": {
+      "utility": 0.07931068720696056,
+      "aoi": null,
+      "latency_ms": 56.82458869705442,
+      "thrashing": 0.16666666666666666,
+      "regret_to_oracle": 0.003602826157216728,
+      "headroom": 0.9299368134603558
+    },
+    "batched-oracle": {
+      "utility": -0.0690330072880598,
+      "latency_ms": 24.66838393593207,
+      "thrashing": 0.23958333333333334,
+      "regret_to_oracle": -0.3217715815693219,
+      "headroom": 0.2380417862394256
+    }
+  },
+  "default__freshness__s45": {
+    "baseline": {
+      "utility": -0.1574423394080593,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.07373279187717241,
+      "aoi": null,
+      "latency_ms": 57.98772869457025,
+      "thrashing": 0.4791666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": -0.1574423394080593,
+      "aoi": null,
+      "latency_ms": 56.69525023646808,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.10820450133028296,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.07885474133791402,
+      "aoi": null,
+      "latency_ms": 60.471057620209955,
+      "thrashing": 0.4791666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.04608831032939348,
+      "aoi": null,
+      "latency_ms": 54.660056407252945,
+      "thrashing": 0.2604166666666667,
+      "regret_to_oracle": 0.029778792922077985,
+      "headroom": 0.872363533243126
+    },
+    "windowed-W4": {
+      "utility": -0.001294813483933302,
+      "aoi": null,
+      "latency_ms": 54.68505357566755,
+      "thrashing": 0.14583333333333334,
+      "regret_to_oracle": 0.04674030444653529,
+      "headroom": 0.7696248988362479
+    },
+    "windowed-W8": {
+      "utility": -0.0004319457482524584,
+      "aoi": null,
+      "latency_ms": 54.7300148755312,
+      "thrashing": 0.10416666666666667,
+      "regret_to_oracle": 0.05066568534643109,
+      "headroom": 0.7560350446287594
+    },
+    "windowed-W16": {
+      "utility": -0.021562331759608356,
+      "aoi": null,
+      "latency_ms": 56.65804485518796,
+      "thrashing": 0.09375,
+      "regret_to_oracle": 0.06632428123507851,
+      "headroom": 0.6719936970610866
+    },
+    "ema": {
+      "utility": 0.02749815201121683,
+      "aoi": null,
+      "latency_ms": 55.22551114942568,
+      "thrashing": 0.21875,
+      "regret_to_oracle": 0.01922032193224882,
+      "headroom": 0.9058569486635264
+    },
+    "subset": {
+      "utility": 0.04957965044862695,
+      "aoi": null,
+      "latency_ms": 57.171791845272914,
+      "thrashing": 0.2708333333333333,
+      "regret_to_oracle": 0.0037523133428298792,
+      "headroom": 0.982197481923221
+    },
+    "batched-oracle": {
+      "utility": -0.28260752199029054,
+      "latency_ms": 23.7946677467941,
+      "thrashing": 0.3333333333333333,
+      "regret_to_oracle": -0.6000202282056045,
+      "headroom": 0.17259749123503848
+    }
+  },
+  "default__energy__s46": {
+    "baseline": {
+      "utility": 0.34310520887089746,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.462287025551073,
+      "aoi": null,
+      "latency_ms": 56.89732542183871,
+      "thrashing": 0.4166666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.34310520887089746,
+      "aoi": null,
+      "latency_ms": 55.87513429539589,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0865908777729798,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.462287025551073,
+      "aoi": null,
+      "latency_ms": 60.136756917927414,
+      "thrashing": 0.4166666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.4411500925309529,
+      "aoi": null,
+      "latency_ms": 54.11767476956205,
+      "thrashing": 0.22916666666666666,
+      "regret_to_oracle": 0.02650213911578414,
+      "headroom": 0.787211781340748
+    },
+    "windowed-W4": {
+      "utility": 0.43396941513118553,
+      "aoi": null,
+      "latency_ms": 52.89516508249411,
+      "thrashing": 0.16666666666666666,
+      "regret_to_oracle": 0.022623326126918374,
+      "headroom": 0.800653643170862
+    },
+    "windowed-W8": {
+      "utility": 0.43802521965446567,
+      "aoi": null,
+      "latency_ms": 55.77074792139077,
+      "thrashing": 0.14583333333333334,
+      "regret_to_oracle": 0.026524109172721064,
+      "headroom": 0.7815941259052497
+    },
+    "windowed-W16": {
+      "utility": 0.4181605450286685,
+      "aoi": null,
+      "latency_ms": 54.782091955227465,
+      "thrashing": 0.0625,
+      "regret_to_oracle": 0.026342862494081007,
+      "headroom": 0.7402038414456596
+    },
+    "ema": {
+      "utility": 0.4322679943660135,
+      "aoi": null,
+      "latency_ms": 56.41290760346843,
+      "thrashing": 0.125,
+      "regret_to_oracle": 0.015519634760776774,
+      "headroom": 0.8517455488434501
+    },
+    "subset": {
+      "utility": 0.3582319222419372,
+      "aoi": null,
+      "latency_ms": 50.76338543343203,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.08413389529708985,
+      "headroom": 0.15239392115370515
+    },
+    "batched-oracle": {
+      "utility": 0.2012328055525379,
+      "latency_ms": 20.731547697020385,
+      "thrashing": 0.125,
+      "regret_to_oracle": -0.6868033159448,
+      "headroom": 0.171203765261168
+    }
+  },
+  "default__throughput__s42": {
+    "baseline": {
+      "utility": 0.3469093849660319,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.41471428418201345,
+      "aoi": null,
+      "latency_ms": 57.689809725464634,
+      "thrashing": 0.2916666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.3469093849660319,
+      "aoi": null,
+      "latency_ms": 56.95804686304958,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0683609168877744,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.41471428418201345,
+      "aoi": null,
+      "latency_ms": 60.767321338062175,
+      "thrashing": 0.2916666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.4042302064598548,
+      "aoi": null,
+      "latency_ms": 61.69194488999589,
+      "thrashing": 0.21875,
+      "regret_to_oracle": 0.010410291475188502,
+      "headroom": 0.8462997133983104
+    },
+    "windowed-W4": {
+      "utility": 0.4055761871884323,
+      "aoi": null,
+      "latency_ms": 57.95486826779476,
+      "thrashing": 0.125,
+      "regret_to_oracle": 0.010263643087741635,
+      "headroom": 0.8511014539139862
+    },
+    "windowed-W8": {
+      "utility": 0.40779552575499073,
+      "aoi": null,
+      "latency_ms": 57.92775407220082,
+      "thrashing": 0.0625,
+      "regret_to_oracle": 0.008038645667654104,
+      "headroom": 0.8833707570104078
+    },
+    "windowed-W16": {
+      "utility": 0.40479411639110197,
+      "aoi": null,
+      "latency_ms": 56.713492711423896,
+      "thrashing": 0.03125,
+      "regret_to_oracle": 0.01107380369717185,
+      "headroom": 0.8394135885058815
+    },
+    "ema": {
+      "utility": 0.40749362891775087,
+      "aoi": null,
+      "latency_ms": 54.888831752274804,
+      "thrashing": 0.010416666666666666,
+      "regret_to_oracle": 0.008357778136737071,
+      "headroom": 0.8787709167274843
+    },
+    "subset": {
+      "utility": 0.34893550228963455,
+      "aoi": null,
+      "latency_ms": 50.76368324322781,
+      "thrashing": 0.041666666666666664,
+      "regret_to_oracle": 0.06691146940831334,
+      "headroom": 0.0293906041631801
+    },
+    "batched-oracle": {
+      "utility": 0.371710970030896,
+      "latency_ms": 20.439778168414097,
+      "thrashing": 0.125,
+      "regret_to_oracle": -0.5115486528268444,
+      "headroom": -0.05095374313994237
+    }
+  },
+  "default__throughput__s43": {
+    "baseline": {
+      "utility": 0.36418481801251285,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.4826666662134416,
+      "aoi": null,
+      "latency_ms": 57.317764183001906,
+      "thrashing": 0.2708333333333333,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.36418481801251285,
+      "aoi": null,
+      "latency_ms": 57.637429985334165,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.11562648058333096,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.4826666662134416,
+      "aoi": null,
+      "latency_ms": 60.42206559019784,
+      "thrashing": 0.2708333333333333,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.4771210538536153,
+      "aoi": null,
+      "latency_ms": 56.985940662949965,
+      "thrashing": 0.16666666666666666,
+      "regret_to_oracle": 0.004742497560383898,
+      "headroom": 0.9596996209654648
+    },
+    "windowed-W4": {
+      "utility": 0.4730600778896819,
+      "aoi": null,
+      "latency_ms": 54.39365579513833,
+      "thrashing": 0.13541666666666666,
+      "regret_to_oracle": 0.011046544860964047,
+      "headroom": 0.9078854351376222
+    },
+    "windowed-W8": {
+      "utility": 0.47817097221574345,
+      "aoi": null,
+      "latency_ms": 56.96264833871586,
+      "thrashing": 0.0625,
+      "regret_to_oracle": 0.008632941766763996,
+      "headroom": 0.9295954541299459
+    },
+    "windowed-W16": {
+      "utility": 0.4803851066910895,
+      "aoi": null,
+      "latency_ms": 55.735256353121564,
+      "thrashing": 0.041666666666666664,
+      "regret_to_oracle": 0.006198012289151314,
+      "headroom": 0.9493619417904698
+    },
+    "ema": {
+      "utility": 0.4815915428204667,
+      "aoi": null,
+      "latency_ms": 54.31166915514041,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.0028545370265042405,
+      "headroom": 0.976263869321165
+    },
+    "subset": {
+      "utility": 0.3828349379318103,
+      "aoi": null,
+      "latency_ms": 50.13480380390926,
+      "thrashing": 0.20833333333333334,
+      "regret_to_oracle": 0.09718533107000134,
+      "headroom": 0.16100528603303313
+    },
+    "batched-oracle": {
+      "utility": 0.46819725465315504,
+      "latency_ms": 20.172105039819144,
+      "thrashing": 0.22916666666666666,
+      "regret_to_oracle": -0.015019737771949947,
+      "headroom": 1.168774944044695
+    }
+  },
+  "default__throughput__s46": {
+    "baseline": {
+      "utility": 0.11202025207592885,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.23215607352827825,
+      "aoi": null,
+      "latency_ms": 57.55864520324394,
+      "thrashing": 0.3541666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.11202025207592885,
+      "aoi": null,
+      "latency_ms": 56.80003229160017,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.08860649263281044,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.23215607352827825,
+      "aoi": null,
+      "latency_ms": 60.86622069415171,
+      "thrashing": 0.3541666666666667,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.20313270456166768,
+      "aoi": null,
+      "latency_ms": 54.766808617083974,
+      "thrashing": 0.23958333333333334,
+      "regret_to_oracle": 0.012214192552528947,
+      "headroom": 0.8817904854260454
+    },
+    "windowed-W4": {
+      "utility": 0.22540902943540098,
+      "aoi": null,
+      "latency_ms": 54.43068393409097,
+      "thrashing": 0.11458333333333333,
+      "regret_to_oracle": 0.010744591447669873,
+      "headroom": 0.9134431655974545
+    },
+    "windowed-W8": {
+      "utility": 0.17869658083364795,
+      "aoi": null,
+      "latency_ms": 56.83354400874426,
+      "thrashing": 0.13541666666666666,
+      "regret_to_oracle": 0.02945717144161365,
+      "headroom": 0.693580579293022
+    },
+    "windowed-W16": {
+      "utility": 0.21881630550933662,
+      "aoi": null,
+      "latency_ms": 55.586691611097194,
+      "thrashing": 0.0625,
+      "regret_to_oracle": 0.019542628904449157,
+      "headroom": 0.8453155554354449
+    },
+    "ema": {
+      "utility": 0.20213472888224657,
+      "aoi": null,
+      "latency_ms": 54.924370948962554,
+      "thrashing": 0.17708333333333334,
+      "regret_to_oracle": 0.011654394551793757,
+      "headroom": 0.8854817352667353
+    },
+    "subset": {
+      "utility": 0.1917312548332438,
+      "aoi": null,
+      "latency_ms": 49.8525710766747,
+      "thrashing": 0.6666666666666666,
+      "regret_to_oracle": 0.022575280672424064,
+      "headroom": 0.7792931768028196
+    },
+    "batched-oracle": {
+      "utility": 0.08296964227035651,
+      "latency_ms": 21.140914269684192,
+      "thrashing": 0.17708333333333334,
+      "regret_to_oracle": -0.34591757604716017,
+      "headroom": 0.07747486560628337
+    }
+  },
+  "default__throughput__s44": {
+    "baseline": {
+      "utility": 0.4288946054825693,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.5066303059469699,
+      "aoi": null,
+      "latency_ms": 56.9592245349971,
+      "thrashing": 0.3020833333333333,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.4288946054825693,
+      "aoi": null,
+      "latency_ms": 55.93441352054166,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.08677004328733683,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.5039743085485058,
+      "aoi": null,
+      "latency_ms": 60.409701244983204,
+      "thrashing": 0.2708333333333333,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.5077048189021223,
+      "aoi": null,
+      "latency_ms": 53.875971570960246,
+      "thrashing": 0.20833333333333334,
+      "regret_to_oracle": 0.011261932204567568,
+      "headroom": 0.8749676481388075
+    },
+    "windowed-W4": {
+      "utility": 0.4914929687347584,
+      "aoi": null,
+      "latency_ms": 53.39613466154939,
+      "thrashing": 0.14583333333333334,
+      "regret_to_oracle": 0.015541900315648708,
+      "headroom": 0.8011025352869983
+    },
+    "windowed-W8": {
+      "utility": 0.4997027089339441,
+      "aoi": null,
+      "latency_ms": 56.076307853800245,
+      "thrashing": 0.07291666666666667,
+      "regret_to_oracle": 0.010731520570787528,
+      "headroom": 0.8683888882309451
+    },
+    "windowed-W16": {
+      "utility": 0.4991205335610915,
+      "aoi": null,
+      "latency_ms": 55.621632544595435,
+      "thrashing": 0.052083333333333336,
+      "regret_to_oracle": 0.009787829835468527,
+      "headroom": 0.8776731640827351
+    },
+    "ema": {
+      "utility": 0.510419857072829,
+      "aoi": null,
+      "latency_ms": 55.984335126898564,
+      "thrashing": 0.010416666666666666,
+      "regret_to_oracle": 0.006261564180128292,
+      "headroom": 0.9286730686700635
+    },
+    "subset": {
+      "utility": 0.4530446000642847,
+      "aoi": null,
+      "latency_ms": 49.192360752689034,
+      "thrashing": 0.28125,
+      "regret_to_oracle": 0.057015047645420334,
+      "headroom": 0.29754182242809696
+    },
+    "batched-oracle": {
+      "utility": 0.4906285436252038,
+      "latency_ms": 19.906380723114125,
+      "thrashing": 0.2604166666666667,
+      "regret_to_oracle": -0.11090783248668605,
+      "headroom": -1.2554209701331542
+    }
+  },
+  "default__energy__s42": {
+    "baseline": {
+      "utility": 0.4556648463045012,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.611066320487106,
+      "aoi": null,
+      "latency_ms": 57.46094854354548,
+      "thrashing": 0.19791666666666666,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.4556648463045012,
+      "aoi": null,
+      "latency_ms": 55.48165232175961,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.15208420855759566,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.611066320487106,
+      "aoi": null,
+      "latency_ms": 59.533277482842095,
+      "thrashing": 0.19791666666666666,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.5829153536419516,
+      "aoi": null,
+      "latency_ms": 54.4179367182854,
+      "thrashing": 0.13541666666666666,
+      "regret_to_oracle": 0.025085627510809828,
+      "headroom": 0.8353271366915196
+    },
+    "windowed-W4": {
+      "utility": 0.5793267514399366,
+      "aoi": null,
+      "latency_ms": 55.92246762050005,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.028328499746008224,
+      "headroom": 0.8136165255424828
+    },
+    "windowed-W8": {
+      "utility": 0.5544148095466294,
+      "aoi": null,
+      "latency_ms": 55.59643664067456,
+      "thrashing": 0.07291666666666667,
+      "regret_to_oracle": 0.0369399026005194,
+      "headroom": 0.7277622586541818
+    },
+    "windowed-W16": {
+      "utility": 0.5332186839801635,
+      "aoi": null,
+      "latency_ms": 56.650449982650265,
+      "thrashing": 0.07291666666666667,
+      "regret_to_oracle": 0.05505472097325146,
+      "headroom": 0.5848328227515769
+    },
+    "ema": {
+      "utility": 0.5900002169073514,
+      "aoi": null,
+      "latency_ms": 50.72144894317413,
+      "thrashing": 0.07291666666666667,
+      "regret_to_oracle": 0.02282021706998211,
+      "headroom": 0.8547922004689431
+    },
+    "subset": {
+      "utility": 0.48637601543502146,
+      "aoi": null,
+      "latency_ms": 49.589848878288954,
+      "thrashing": 0.19791666666666666,
+      "regret_to_oracle": 0.12393783831830944,
+      "headroom": 0.19858626729746043
+    },
+    "batched-oracle": {
+      "utility": 0.37017451370555515,
+      "latency_ms": 19.656718980210524,
+      "thrashing": 0.09375,
+      "regret_to_oracle": -0.9902313332222876,
+      "headroom": 0.07947253951948668
+    }
+  },
+  "default__energy__s45": {
+    "baseline": {
+      "utility": 0.2935685137890177,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.592099217729232,
+      "aoi": null,
+      "latency_ms": 55.81591810429624,
+      "thrashing": 0.14583333333333334,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.3102985086215719,
+      "aoi": null,
+      "latency_ms": 55.8993104059482,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.22657770747623518,
+      "headroom": 0.06876064618505834
+    },
+    "oracle_q": {
+      "utility": 0.594120665857362,
+      "aoi": null,
+      "latency_ms": 59.065371155156754,
+      "thrashing": 0.13541666666666666,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.5761023487698695,
+      "aoi": null,
+      "latency_ms": 53.86330739808424,
+      "thrashing": 0.09375,
+      "regret_to_oracle": 0.01605618275941567,
+      "headroom": 0.9462266592804105
+    },
+    "windowed-W4": {
+      "utility": 0.5908517753306541,
+      "aoi": null,
+      "latency_ms": 54.62734883864565,
+      "thrashing": 0.03125,
+      "regret_to_oracle": 0.0016429156180336549,
+      "headroom": 0.9945039419643864
+    },
+    "windowed-W8": {
+      "utility": 0.5924608548681526,
+      "aoi": null,
+      "latency_ms": 54.696791208698414,
+      "thrashing": 0.010416666666666666,
+      "regret_to_oracle": 3.2837430885098114e-05,
+      "headroom": 0.9998901483272543
+    },
+    "windowed-W16": {
+      "utility": 0.5924608548681526,
+      "aoi": null,
+      "latency_ms": 55.69880899080696,
+      "thrashing": 0.010416666666666666,
+      "regret_to_oracle": 3.2837430885098114e-05,
+      "headroom": 0.9998901483272543
+    },
+    "ema": {
+      "utility": 0.5924608548681526,
+      "aoi": null,
+      "latency_ms": 49.35466970588701,
+      "thrashing": 0.010416666666666666,
+      "regret_to_oracle": 3.2837430885098114e-05,
+      "headroom": 0.9998901483272543
+    },
+    "subset": {
+      "utility": 0.4225411957931747,
+      "aoi": null,
+      "latency_ms": 48.6696785131547,
+      "thrashing": 0.46875,
+      "regret_to_oracle": 0.1527500210933003,
+      "headroom": 0.4578001012560958
+    },
+    "batched-oracle": {
+      "utility": 0.42366989793491183,
+      "latency_ms": 18.095127069197286,
+      "thrashing": 0.10416666666666667,
+      "regret_to_oracle": -1.0900287562687236,
+      "headroom": -0.1355325287351497
+    }
+  },
+  "default__energy__s44": {
+    "baseline": {
+      "utility": 0.5290166799848235,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.6879737613073514,
+      "aoi": null,
+      "latency_ms": 58.00805796752684,
+      "thrashing": 0.13541666666666666,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.5290166799848235,
+      "aoi": null,
+      "latency_ms": 57.0512886721796,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.1536794500419165,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.6879737613073514,
+      "aoi": null,
+      "latency_ms": 60.865726632376514,
+      "thrashing": 0.13541666666666666,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.6797775371813032,
+      "aoi": null,
+      "latency_ms": 55.20191168761812,
+      "thrashing": 0.09375,
+      "regret_to_oracle": 0.008195291892853245,
+      "headroom": 0.9484430647080696
+    },
+    "windowed-W4": {
+      "utility": 0.6836994178093576,
+      "aoi": null,
+      "latency_ms": 55.26243133256988,
+      "thrashing": 0.03125,
+      "regret_to_oracle": 0.0029794645652494803,
+      "headroom": 0.9811022266587174
+    },
+    "windowed-W8": {
+      "utility": 0.6846135346815285,
+      "aoi": null,
+      "latency_ms": 56.34710087906569,
+      "thrashing": 0.03125,
+      "regret_to_oracle": 0.0020623119424590095,
+      "headroom": 0.9869191751648732
+    },
+    "windowed-W16": {
+      "utility": 0.685801925886163,
+      "aoi": null,
+      "latency_ms": 57.34416681904501,
+      "thrashing": 0.010416666666666666,
+      "regret_to_oracle": 0.0008780757370795306,
+      "headroom": 0.9944306911210884
+    },
+    "ema": {
+      "utility": 0.685801925886163,
+      "aoi": null,
+      "latency_ms": 51.50250323640648,
+      "thrashing": 0.010416666666666666,
+      "regret_to_oracle": 0.0008780757370795306,
+      "headroom": 0.9944306911210884
+    },
+    "subset": {
+      "utility": 0.5356823259261564,
+      "aoi": null,
+      "latency_ms": 49.93827105499804,
+      "thrashing": 0.10416666666666667,
+      "regret_to_oracle": 0.14701359979394896,
+      "headroom": 0.04337375492338579
+    },
+    "batched-oracle": {
+      "utility": 0.6824803472817554,
+      "latency_ms": 18.85107754302832,
+      "thrashing": 0.19791666666666666,
+      "regret_to_oracle": -0.16123786790386357,
+      "headroom": -19.740121853827894
+    }
+  },
+  "default__energy__s43": {
+    "baseline": {
+      "utility": 0.4404179872049811,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.5525989031835207,
+      "aoi": null,
+      "latency_ms": 60.072507932394124,
+      "thrashing": 0.25,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.4404179872049811,
+      "aoi": null,
+      "latency_ms": 58.74202409177087,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.1041533981977135,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.5525989031835207,
+      "aoi": null,
+      "latency_ms": 62.5549970039477,
+      "thrashing": 0.25,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.5400656424979347,
+      "aoi": null,
+      "latency_ms": 56.63982906844467,
+      "thrashing": 0.15625,
+      "regret_to_oracle": 0.010708488338694776,
+      "headroom": 0.9029642756053697
+    },
+    "windowed-W4": {
+      "utility": 0.5489382869084185,
+      "aoi": null,
+      "latency_ms": 57.4813540733885,
+      "thrashing": 0.0625,
+      "regret_to_oracle": 0.009485067210934063,
+      "headroom": 0.9196217302742113
+    },
+    "windowed-W8": {
+      "utility": 0.548091263473199,
+      "aoi": null,
+      "latency_ms": 58.08991450855198,
+      "thrashing": 0.041666666666666664,
+      "regret_to_oracle": 0.010327420474587545,
+      "headroom": 0.912480004274067
+    },
+    "windowed-W16": {
+      "utility": 0.5475931668248686,
+      "aoi": null,
+      "latency_ms": 59.21650234085973,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.010827232383013473,
+      "headroom": 0.9082456688872822
+    },
+    "ema": {
+      "utility": 0.5500088026562863,
+      "aoi": null,
+      "latency_ms": 52.792053281640015,
+      "thrashing": 0.08333333333333333,
+      "regret_to_oracle": 0.008407330140780314,
+      "headroom": 0.9287503197732955
+    },
+    "subset": {
+      "utility": 0.4411997117069906,
+      "aoi": null,
+      "latency_ms": 51.71537268809819,
+      "thrashing": 0.020833333333333332,
+      "regret_to_oracle": 0.10338000499211626,
+      "headroom": 0.0075049109284769915
+    },
+    "batched-oracle": {
+      "utility": 0.5052599608805189,
+      "latency_ms": 19.261079985881224,
+      "thrashing": 0.1875,
+      "regret_to_oracle": -0.2425085784276044,
+      "headroom": -0.364964331738228
+    }
+  },
+  "default__freshness__s42": {
+    "baseline": {
+      "utility": 0.2197281127946821,
+      "aoi": null,
+      "latency_ms": 2.0,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.0,
+      "headroom": 0.0
+    },
+    "oracle": {
+      "utility": 0.26641455229181604,
+      "aoi": null,
+      "latency_ms": 57.67539578179518,
+      "thrashing": 0.17708333333333334,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "oracle-lat": {
+      "utility": 0.2197281127946821,
+      "aoi": null,
+      "latency_ms": 57.741569665571056,
+      "thrashing": 0.0,
+      "regret_to_oracle": 0.046366875452438505,
+      "headroom": 0.0
+    },
+    "oracle_q": {
+      "utility": 0.26641455229181604,
+      "aoi": null,
+      "latency_ms": 60.62043695904625,
+      "thrashing": 0.17708333333333334,
+      "regret_to_oracle": 0.0,
+      "headroom": 1.0
+    },
+    "windowed-W1": {
+      "utility": 0.26472087646818143,
+      "aoi": null,
+      "latency_ms": 55.48248969716951,
+      "thrashing": 0.11458333333333333,
+      "regret_to_oracle": 0.001417721897746523,
+      "headroom": 0.9694525519331166
+    },
+    "windowed-W4": {
+      "utility": 0.25385406956754614,
+      "aoi": null,
+      "latency_ms": 55.667659607327856,
+      "thrashing": 0.11458333333333333,
+      "regret_to_oracle": 0.008244761176081328,
+      "headroom": 0.8054137013676321
+    },
+    "windowed-W8": {
+      "utility": 0.2574765607590701,
+      "aoi": null,
+      "latency_ms": 56.45461990692032,
+      "thrashing": 0.052083333333333336,
+      "regret_to_oracle": 0.007315350440366121,
+      "headroom": 0.8376668035246142
+    },
+    "windowed-W16": {
+      "utility": 0.2596610508108182,
+      "aoi": null,
+      "latency_ms": 61.96257376965756,
+      "thrashing": 0.03125,
+      "regret_to_oracle": 0.004961577106623611,
+      "headroom": 0.8894836687052607
+    },
+    "ema": {
+      "utility": 0.2603008170315822,
+      "aoi": null,
+      "latency_ms": 56.94850132082744,
+      "thrashing": 0.03125,
+      "regret_to_oracle": 0.004489113684385663,
+      "headroom": 0.9003787709535541
+    },
+    "subset": {
+      "utility": 0.22015560817132554,
+      "aoi": null,
+      "latency_ms": 60.145111133654915,
+      "thrashing": 0.041666666666666664,
+      "regret_to_oracle": 0.04569570710919211,
+      "headroom": 0.009268553647694393
+    },
+    "batched-oracle": {
+      "utility": 0.23186670750832286,
+      "latency_ms": 19.99756418808829,
+      "thrashing": 0.2708333333333333,
+      "regret_to_oracle": -0.325467665458295,
+      "headroom": -0.03874072292364165
+    }
+  }
+}

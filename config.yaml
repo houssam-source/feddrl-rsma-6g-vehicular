@@ -182,9 +182,8 @@ agents:
     max_nodes: 300                     # [ASSUMPTION] node-expansion budget per mini-slot
     early_stop: 25                     # [ASSUMPTION] stop after this many terminal candidates
     use_belief_scoring: true           # belief-expected AoI in terminal scoring (robust to delayed feedback)
-  # [ASSUMPTION] Dynamic manager (Layer 2): per-slot controller selection.
-  # The manager only chooses among feasibility-verified controllers (greedy DQN /
-  # A* beam / A* full) based on AoI urgency, belief prediction error and utility dip.
+  # [ASSUMPTION] Dynamic manager (Layer 2): per-slot controller selection among
+  # feasibility-verified controllers (greedy DQN / A* beam / A* full).
   manager:
     enabled: false                     # used by evaluation harnesses
     beam: {max_nodes: 80, early_stop: 8}      # [ASSUMPTION] mid-tier planner budget
@@ -194,6 +193,16 @@ agents:
     hysteresis: 0.05                   # [ASSUMPTION] anti-thrash margin
     min_full_interval: 6               # [ASSUMPTION] min slots between full plans
     utility_ema: 0.9                   # [ASSUMPTION] dip-detector decay
+  # [ASSUMPTION] Inference-time controller selection (Sec. 4.6 trial-and-choose harness)
+  selection:
+    enabled: false                     # used by experiments/run_selection_suite.py
+    lambda_lat: 1.0                   # latency price in oracle score (T(u) normalized to full-A*)
+    windows: [1, 4, 8, 16]             # windowed-majority vote horizons
+    vote_dwell: 2                      # minimum dwell (slots) before switching tiers
+    ema_decay: 0.9                     # EMA-advantage decay
+    trigger_belief_err: 0.15           # [ASSUMPTION] subset-trial belief-error trigger
+    trigger_aoi_slope: 0.02            # [ASSUMPTION] subset-trial AoI-surge trigger
+    score_mode_q: "value"              # counterfactual gamma-Q bootstrap variant for the myopia test
 
 federated:
   client_fraction: 1.0                   # [ASSUMPTION] V_r = all K vehicles by default (1.0)

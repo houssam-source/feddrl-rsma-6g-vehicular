@@ -323,6 +323,25 @@ def test_astar_and_belief(cfg):
     check("Dynamic manager: power/scheduling constraints hold under controller switching", ok)
     check("Dynamic manager: controller mix is non-degenerate", sum(mix.values()) == 24 and len([v for v in mix.values() if v > 0]) >= 1)
 
+    # Sec. 4.6 selection harness: counterfactual evaluation never mutates the live state
+    from selection.counterfactual import BatchedTierEvaluator, TierEvaluators, state_hash
+    from selection.rules import EMAAdvantageSelector, OracleSelector, WindowedVoteSelector
+    env.reset(seed=7)
+    h0 = state_hash(env)
+    ev = TierEvaluators(env, q_net, actor, cfg)
+    cf = ev.evaluate_all()
+    ok = state_hash(env) == h0 and set(cf.keys()) == {"greedy", "beam", "full"}
+    check("Selection: serial counterfactual evaluation leaves live state unchanged (state-hash)", ok)
+    env.reset(seed=8)
+    h0 = state_hash(env)
+    bcf = BatchedTierEvaluator(env, q_net, actor, cfg).evaluate_all_batched()
+    ok = state_hash(env) == h0 and set(bcf.keys()) == {"greedy", "beam", "full"}
+    check("Selection: batched counterfactual evaluation leaves live state unchanged (state-hash)", ok)
+    ok = all(OracleSelector(0.0).select(cf) in ("greedy", "beam", "full") for _ in range(3))
+    ok &= all(WindowedVoteSelector(4).select(cf) in ("greedy", "beam", "full") for _ in range(3))
+    ok &= all(EMAAdvantageSelector().select(cf) in ("greedy", "beam", "full") for _ in range(3))
+    check("Selection: oracle/windowed/EMA rules return valid tiers", ok)
+
 
 def main():
     import tempfile

@@ -493,6 +493,25 @@ class ManuscriptPDF(WSDMPDFBuilder):
                   "held-out accuracy (greedy 100%, full 96.7%; the beam class has three validation samples), "
                   "and the hand-tuned thresholds agree with the oracle on 75% of slots. The learned policy is "
                   "therefore already the better oracle approximator; its closed-loop evaluation is pending."),
+            ("b", "<b>Inference-time controller selection (Sec. 4.6).</b> The trial-and-choose harness "
+                  "scores every tier (greedy, budget-limited A*, full A*) for one step in a copied "
+                  "environment at each slot—the live state is never mutated, verified by state-hash "
+                  "checks (38/38 suite)—and a selection rule picks the tier to execute. A per-slot oracle "
+                  "maximizing counterfactual utility attains +30% (throughput) and +41% (energy) over the "
+                  "baseline; its latency-priced variant with unit latency price collapses to greedy, showing "
+                  "the price must be scaled to the utility range. Windowed majority voting (W = 1–16) and an "
+                  "EMA-advantage vote recover 80–93% of the oracle headroom under rate/energy weights at "
+                  "54–56 ms per slot, with thrashing falling from 0.20 to 0.04 switches/slot as the window "
+                  "grows; a trigger-based subset trial recovers 17–30%. Two analysis questions close the "
+                  "study. First, per-slot counterfactual argmax does <i>not</i> reproduce the freshness "
+                  "myopia: the oracle improves over the baseline under freshness weights too, because argmax "
+                  "picks the least-bad tier per slot instead of committing every slot to a myopic plan. "
+                  "Second, adding the one-step γQ bootstrap to the counterfactual scores changes nothing "
+                  "(+0.153 vs. +0.152), confirming at the selection layer that one-step value bootstrapping "
+                  "cannot extend the planning horizon. A batched evaluation variant cuts latency to "
+                  "19–24 ms—approaching max T(u)—at some utility cost from candidate-set mismatch, reported "
+                  "as a known limitation."),
+
             ("b", "<b>Cost accounting.</b> Always-on A*: 30.7 ms/slot. Managed: 5.2 ms/slot. Federation "
                   "traffic, aggregation count, and model sizes are unchanged for every proposed controller."),
 
