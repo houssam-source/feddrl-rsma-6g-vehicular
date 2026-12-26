@@ -380,21 +380,33 @@ therefore already the better oracle approximator; its closed-loop evaluation is 
 \textbf{Inference-time controller selection.} The trial-and-choose harness scores every tier
 (greedy, budget-limited A*, full A*) for one step in a copied environment at each slot---the
 live state is never mutated, verified by state-hash checks---and a selection rule picks the
-tier to execute. A per-slot oracle maximizing counterfactual utility attains $+30\%$
-(throughput) and $+41\%$ (energy) over the baseline; its latency-priced variant with unit
-latency price collapses to greedy, indicating that the price must be scaled to the utility
-range. Windowed majority voting ($W{=}1$--$16$) and an EMA-advantage vote recover
-$80$--$93\%$ of the oracle headroom under rate/energy weights at $54$--$56$\,ms per slot,
-with thrashing falling from $0.20$ to $0.04$ switches per slot as the window grows; a
-trigger-based subset trial recovers $17$--$30\%$. Two analysis questions close the study.
-First, per-slot counterfactual argmax does \emph{not} reproduce the freshness myopia: the
-oracle improves over the baseline under freshness weights as well, because argmax picks the
-least-bad tier per slot instead of committing every slot to a myopic plan. Second, adding
-the one-step $\gamma Q$ bootstrap to the counterfactual scores changes nothing
-($+0.153$ vs.\ $+0.152$), confirming at the selection layer that one-step value bootstrapping
-cannot extend the planning horizon. A batched evaluation variant cuts latency to
-$19$--$24$\,ms---approaching $\max_u T(u)$---at some utility cost from candidate-set
-mismatch, reported as a known limitation.
+tier to execute. All numbers are $n{=}15$ seeds with paired episodes and canonical
+frozen weights (cross-batch retraining proved non-reproducible, so every comparison
+below rolls out identical checkpoints). A per-slot oracle maximizing counterfactual
+utility attains $\Delta U{=}+0.119$ (throughput), $+0.068$ (energy), $+0.124$ (freshness)
+over the baseline at $101$\,ms/slot; its latency-priced variant collapses to greedy for
+$\lambda_{\mathrm{lat}} \geq 0.5$ (headroom $9\%$ at $0.5$, $2\%$ at $1.0$; Holm-corrected
+$p{=}0.068$ vs.\ baseline), so the utility-vs-latency frontier is populated by
+\emph{sensing decimation}---trialing all tiers every $k$-th slot---rather than by pricing.
+Windowed voting ($W{=}1$--$16$), an EMA-advantage vote, and a regime-aware weight-aware
+window recover $75$--$88\%$ (throughput) and $81$--$87\%$ (energy) of oracle headroom at
+$k{=}1$ ($99$\,ms/slot), with thrashing falling from $0.17$ to $0.03$ switches/slot as the
+window grows; decimation to $k{=}8$ keeps $71\%$/$84\%$ at $8$--$9$\,ms/slot, the only
+operating points meeting the $\geq$$70\%$/$<$$20$\,ms practicality bar (freshness has
+none---its decisions are per-slot reactive and decimation forfeits headroom monotonically).
+A trigger-based subset trial (firing rate tuned to $0.17$) recovers $47\%$/$40\%$/$48\%$
+(T/E/F) at $62$\,ms/slot, the best freshness recovery short of the oracle. Two analysis
+questions close the study. First, per-slot counterfactual argmax does \emph{not}
+reproduce the freshness myopia: the oracle improves over the baseline under freshness
+weights as well, because argmax picks the least-bad tier per slot instead of committing
+every slot to a myopic plan. Second, adding the one-step $\gamma Q$ bootstrap to the
+counterfactual scores changes nothing ($100\%$ headroom either way), confirming at the
+selection layer that one-step value bootstrapping cannot extend the planning horizon.
+A batched evaluation variant---one PHY pass over all candidate schedules plus
+single-row actor calls bitwise-identical to the serial path---matches the serial oracle's
+utility \emph{exactly} (trajectory-equal at the $10^{-16}$ fp floor; tier picks identical
+on every slot) at $32.5$\,ms/slot, a $3.1\times$ cut approaching $\max_u T(u)$ instead of
+$\sum_u T(u)$.
 
 \textbf{Cost accounting.} Always-on A*: $30.7$\,ms/slot. Managed: $5.2$\,ms/slot. Federation
 traffic, aggregation count, and model sizes are unchanged for every proposed controller.

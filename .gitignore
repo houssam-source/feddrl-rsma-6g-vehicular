@@ -8,3 +8,4 @@ results/paper/_preview*/
 results_smoke/
 *.tmp
 .ipynb_checkpoints/
+results/model_cache/

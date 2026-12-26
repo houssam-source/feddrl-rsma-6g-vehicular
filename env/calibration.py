@@ -1,4 +1,5 @@
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,8 +23,9 @@ class CalibrationData:
         import os
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        npz_tmp = path.with_suffix(".npz.tmp")
-        json_tmp = path.with_suffix(".json.tmp")
+        uid = f"{os.getpid()}-{time.time_ns()}"
+        npz_tmp = path.with_suffix(f".npz.{uid}.tmp")
+        json_tmp = path.with_suffix(f".json.{uid}.tmp")
         with open(npz_tmp, "wb") as f:
             np.savez(
                 f,

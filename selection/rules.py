@@ -109,7 +109,12 @@ class SubsetTrialSelector(BaseSelector):
         self.thr_belief = float(scfg.get("trigger_belief_err", 0.15))
         self.thr_aoi = float(scfg.get("trigger_aoi_slope", 0.02))
         self.aoi_prev = None
-        self.name = "subset-trial"
+        self.fired = 0
+        self.name = "subset"
+
+    @property
+    def firing_rate(self):
+        return self.fired / max(self.slots, 1)
 
     def select(self, cf: dict, features: dict | None = None, env=None) -> str:
         greedy_v, _ = cf["greedy"]
@@ -124,11 +129,53 @@ class SubsetTrialSelector(BaseSelector):
                                                - env.aoi.delta[: env.K_U]) / env.aoi.delta_clip))
             if belief_err > self.thr_belief:
                 trigger = True
+        self.slots += 1
         if not trigger or self.pred is None:
             return self._commit("greedy")
-        # trial the expensive tiers as well; combine observed + predicted
+        self.fired += 1
         scores = {}
         for t in TIERS:
             v, _ = cf[t]
             scores[t] = v if v is not None else self.pred.predict(features, t)
         return self._commit(max(TIERS, key=lambda t: scores[t]))
+
+
+class WeightAwareWindowSelector(BaseSelector):
+    """Rule 4 (new): regime-dependent window — small W under freshness (per-slot reactive
+    decisions), large W under throughput/energy weights."""
+
+    def __init__(self, weights, W_fresh: int = 1, W_rate: int = 8, tau_min: int = 2):
+        super().__init__()
+        w_aoi = float(np.asarray(weights)[2])
+        W = W_fresh if w_aoi >= 0.5 else W_rate
+        self.inner = WindowedVoteSelector(W, tau_min)
+        self.name = f"weight-aware-W{W}"
+
+    def select(self, cf: dict, features=None, env=None) -> str:
+        tier = self.inner.select(cf, features, env)
+        self.switches = self.inner.switches
+        self.slots = self.inner.slots
+        self.current = tier
+        return tier
+
+
+class DecimatedSelector(BaseSelector):
+    """Rule 5 wrapper: sensing-interval decimation. Counterfactuals are evaluated only
+    every k-th slot; between sensings the last voted tier is executed. Effective per-slot
+    latency = (sum of tier latencies) / k."""
+
+    def __init__(self, inner: BaseSelector, k: int):
+        super().__init__()
+        self.inner = inner
+        self.k = int(k)
+        self.name = f"{inner.name}-k{k}"
+
+    def select(self, cf: dict | None, features=None, env=None) -> str:
+        if cf is None:
+            self.slots += 1
+            return self.current
+        tier = self.inner.select(cf, features, env)
+        self.switches = self.inner.switches
+        self.slots = self.inner.slots
+        self.current = tier
+        return tier

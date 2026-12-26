@@ -111,20 +111,27 @@ class BatchedTierEvaluator:
                 open_list.sort(key=lambda t_: t_[0])
             cand[tier] = terms or [(np.zeros((e.B, e.K)), e.ddpg_state(np.zeros((e.B, e.K))))]
 
-        # one batched actor forward over all candidates
-        all_states = np.stack([s for tier in TIERS for (_, s) in cand[tier]])
-        with torch.no_grad():
-            acts = self.actor.net(torch.tensor(all_states, dtype=torch.float32)).numpy()
+        # Per-candidate single-row actor calls, bitwise-identical to the serial path
+        # (actor.act on one ddpg_state at a time). A single batched forward pass was
+        # tried first: batched matmul rounds differently from single-row GEMV (~1e-6),
+        # and the frozen calibration anchors (span floor 1e-6) amplify this to ~1e-2 in
+        # cf space — enough to flip tier picks when margins are small (freshness), which
+        # the Sec. 4.6 rule-7 equivalence requirement forbids. The cost win of the
+        # batched evaluator comes from the ONE batched PHY pass below, not the actor.
+        acts = np.stack([self.actor.act(s, noise_std=0.0)
+                         for tier in TIERS for (_, s) in cand[tier]])
         # one fully batched PHY pass over the stacked candidates (shared channel state)
         X = np.stack([x for tier in TIERS for (x, _) in cand[tier]])
         t0 = time.perf_counter()
-        utils = _batched_slot_utility(e, X, acts)
+        pure, pen = _batched_slot_utility(e, X, acts)
         wall = (time.perf_counter() - t0) * 1e3
         out, idx = {}, 0
         for tier in TIERS:
             n = len(cand[tier])
-            best = int(np.argmax(utils[idx:idx + n]))
-            out[tier] = (float(utils[idx + best]), wall if tier == "full" else wall / len(TIERS))
+            # argmax by the PENALIZED Eq. (44) reward (mirrors AStarScheduler's internal
+            # terminal choice); report the PURE utility (mirrors execute()["utility"]).
+            best = int(np.argmax(pen[idx:idx + n]))
+            out[tier] = (float(pure[idx + best]), wall if tier == "full" else wall / len(TIERS))
             idx += n
         assert state_hash(self.env) == h0
         return out
@@ -148,11 +155,14 @@ def _batched_slot_utility(env, X: np.ndarray, raw_actions: np.ndarray) -> np.nda
     stream_mask = np.zeros((C, B, 1 + K), dtype=bool)
     stream_mask[:, :, 0] = (X.sum(axis=2) > 0) & (phy.mode == "rsma")
     stream_mask[:, :, 1:] = X > 0
-    logits = rest * 2.0
-    masked = np.where(stream_mask, logits, -1e30)
-    mx = masked.max(axis=-1, keepdims=True)
-    ex = np.where(stream_mask, np.exp(masked - mx), 0.0)
-    split = ex / np.maximum(ex.sum(axis=-1, keepdims=True), 1e-30)
+    # GLOBAL masked softmax over ALL active streams across all RBs (Eq. 52), matching
+    # the serial path's softmax_masked(logits.ravel(), stream_mask.ravel()).
+    logits = (rest * 2.0).reshape(C, B * (1 + K))
+    smask = stream_mask.reshape(C, B * (1 + K))
+    masked = np.where(smask, logits, -1e30)
+    mx = masked.max(axis=1, keepdims=True)
+    ex = np.where(smask, np.exp(masked - mx), 0.0)
+    split = (ex / np.maximum(ex.sum(axis=1, keepdims=True), 1e-30)).reshape(C, B, 1 + K)
     P_common = p_use[:, None] * split[:, :, 0]                           # (C,B)
     P_private = p_use[:, None, None] * split[:, :, 1:]                   # (C,B,K)
 
@@ -162,7 +172,9 @@ def _batched_slot_utility(env, X: np.ndarray, raw_actions: np.ndarray) -> np.nda
     Heff = np.where(active[:, :, :, None], Heff, 0.0)
     gram = Heff @ np.conj(np.transpose(Heff, (0, 1, 3, 2)))              # (C,B,K,K)
     gram = gram + phy.mu * np.eye(K)[None, None]
-    Dp_h = np.linalg.solve(gram, Heff)                                   # (C,B,K,R)
+    # Per-candidate RZF solve (identical (B,K,K) LAPACK path to the serial evaluator;
+    # batched-over-C solves take a different LAPACK path and break the 1e-12 equivalence).
+    Dp_h = np.stack([np.linalg.solve(gram[c], Heff[c]) for c in range(C)])
     y_sum = np.sum(np.where(active[:, :, :, None], np.conj(Heff), 0.0), axis=2)  # (C,B,R)
     yn = np.linalg.norm(y_sum, axis=-1, keepdims=True)
     dc = np.where(yn > 1e-15, y_sum / np.maximum(yn, 1e-15), 0.0)
@@ -196,44 +208,69 @@ def _batched_slot_utility(env, X: np.ndarray, raw_actions: np.ndarray) -> np.nda
     R_c_user = np.zeros((C, B, K))
     R_c_rb = np.zeros((C, B))
     if phy.mode == "rsma":
+        # per-candidate, per-RB common rate: FBL if any ACTIVE uRLLC user on that RB
+        # (min blocklength/error over THAT candidate's active users), Shannon otherwise.
         ns = np.where(np.arange(K) < env.K_U, phy.n_u, phy.n_e)
         epss = np.where(np.arange(K) < env.K_U, phy.eps_u, phy.eps_e)
-        for b in range(B):
-            users = np.flatnonzero(active[:, b].any(axis=0))
-            if users.size == 0:
-                continue
-            has_u = np.any(users < env.K_U)
-            if has_u or not phy.common_embb_shannon:
-                nb, eb = float(np.min(ns[users])), float(np.min(epss[users]))
-                R_c_user[:, b, users] = fbl_rate(sinr_c[:, b, users], nb, eb)
-            else:
-                R_c_user[:, b, users] = np.log2(1.0 + sinr_c[:, b, users])
-            R_c_rb[:, b] = np.min(R_c_user[:, b, users], axis=1)
-    # common-rate split (Eq. 50)
+        nb = np.where(active, ns[None, None, :], np.inf).min(axis=2)      # (C,B)
+        eb = np.where(active, epss[None, None, :], np.inf).min(axis=2)
+        R_fbl = fbl_rate(np.maximum(sinr_c, 0.0), nb[:, :, None], eb[:, :, None])
+        R_shan = np.log2(1.0 + sinr_c)
+        has_u = active[:, :, : env.K_U].any(axis=2) if env.K_U > 0 else np.zeros((C, B), dtype=bool)
+        use_fbl = has_u[:, :, None] | (not phy.common_embb_shannon)
+        R_c_user = np.where(active, np.where(use_fbl, R_fbl, R_shan), 0.0)
+        rc_masked = np.where(active, R_c_user, np.inf).min(axis=2)       # (C,B)
+        R_c_rb = np.where(np.isinf(rc_masked), 0.0, rc_masked)
+    # common-rate split (Eq. 50) + feasibility clamp of evaluate()
     rate_logits = raw_actions[:, -B * K:].reshape(C, B, K) * 2.0
     masked_c = np.where(active, rate_logits, -1e30)
     mc = masked_c.max(axis=-1, keepdims=True)
     ec = np.where(active, np.exp(masked_c - mc), 0.0)
     c_split = ec / np.maximum(ec.sum(axis=-1, keepdims=True), 1e-30)
     C_alloc = R_c_rb[:, :, None] * c_split * X
+    common_sum = C_alloc.sum(axis=2)                                        # (C,B)
+    c_feas = common_sum <= (R_c_rb + 1e-9)
+    C_alloc = np.where(c_feas[:, :, None], C_alloc, 0.0)
 
-    R_user = np.sum(X * (C_alloc + R_p), axis=1)                        # (C,K)
+    R_user = np.sum(X * (C_alloc + R_p), axis=1)                          # (C,K)
     qos_ok = (C_alloc + R_p) >= phy.r_min_bps_hz[None, None, :]
-    u_kb = active & qos_ok
+    u_kb = active & c_feas[:, :, None] & qos_ok
     u_k = (u_kb.sum(axis=1) >= 1).astype(float)
-    aoi_before = env.aoi.mean_urllc()
-    aoi_after = np.where(u_k[: env.K_U] > 0, 1.0, aoi_before + 1.0) if env.K_U else np.zeros(0)
-    aoi_mean = float(np.mean(aoi_after)) if env.K_U else 0.0
-    utils = np.zeros(C)
+    # Exact per-user AoI semantics of AoITracker.update + mean_urllc (must use the
+    # per-user delta vector, not the scalar pre-mean — the approximation corrupts cf
+    # values under freshness weights, where per-user AoIs differ the most).
+    if env.K_U > 0:
+        aoi_vec = env.aoi.delta[: env.K_U]
+        aoi_means = np.mean(np.where(u_k[:, : env.K_U] > 0, 1.0, aoi_vec[None, :] + 1.0), axis=1)
+    else:
+        aoi_means = np.zeros(C)
+    # Scalar pre-mean approximation used by _true_slot_reward (the AStar terminal-ranking
+    # reward); the batched pen must mirror it exactly so the same terminal wins.
+    aoi_scalar = env.aoi.mean_urllc()
+    pure = np.zeros(C)
+    pen = np.zeros(C)
     for i in range(C):
+        aoi_mean = float(aoi_means[i])
         m_se = float(np.sum(phy.B_rb * np.sum(X[i] * (C_alloc[i] + R_p[i]), axis=1)) / phy.cfg["system"]["total_bandwidth_hz"])
         P_rad = float(np.sum(P_common[i]) + np.sum(P_private[i]))
         P_tot = phy.inv_eta_pa * P_rad + phy.fixed_power
         m_ee = float(np.sum(phy.B_rb * np.sum(X[i] * (C_alloc[i] + R_p[i]), axis=1))) / max(P_tot, 1e-12)
         rt_, et_, dt_ = env._normalize_objective(m_se, m_ee, aoi_mean)
+        # cf value: PURE weighted objective, exact per-user AoI — mirrors
+        # TierEvaluators.evaluate_all -> execute()["utility"].
+        pure[i] = float(np.dot(env.weights, [rt_, et_, -dt_]))
+        # Ranking reward: PURE objective under the scalar-AoI approximation minus the
+        # Eq. (44) QoS/idle penalties — mirrors _true_slot_reward, which is what
+        # AStarScheduler uses to pick its best terminal.
+        if env.K_U > 0:
+            aoi_approx = float(np.mean(np.where(u_k[i, : env.K_U] > 0, 1.0, aoi_scalar + 1.0)))
+        else:
+            aoi_approx = 0.0
+        _, _, dt_a = env._normalize_objective(m_se, m_ee, aoi_approx)
+        u_pen = float(np.dot(env.weights, [rt_, et_, -dt_a]))
         sched = X[i].sum(axis=0) > 0
         short = env.qos_shortfall(R_user[i], sched)
         idle = int(np.sum(X[i].sum(axis=1) == 0))
         idle_pen = idle if np.any(~sched) else 0.0
-        utils[i] = float(np.dot(env.weights, [rt_, et_, -dt_])) - env.dqn_cfg["lambda_q"] * short - env.dqn_cfg["lambda_i"] * idle_pen
-    return utils
+        pen[i] = u_pen - env.dqn_cfg["lambda_q"] * short - env.dqn_cfg["lambda_i"] * idle_pen
+    return pure, pen

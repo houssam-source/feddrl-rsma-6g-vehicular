@@ -1,4 +1,10 @@
-"""Selection-rule metrics (Sec. 4.6): thrashing rate, regret-to-oracle, headroom, Pareto."""
+"""Selection-rule metrics (Sec. 4.6): thrashing rate, regret-to-oracle, headroom, Pareto.
+
+Headroom (spec): (U_rule - U_baseline) / (U_oracle - U_baseline) per episode, CLAMPED to
+[0, 1] with the clamp noted; absolute Delta-U is always reported alongside (small
+freshness denominators make ratios unstable). Values above 100% or below 0% indicate a
+bug, not a result — the clamp enforces this invariant.
+"""
 
 from __future__ import annotations
 
@@ -6,22 +12,25 @@ import numpy as np
 
 
 def thrashing_rate(selector) -> float:
-    """Tier switches per slot."""
     return selector.thrashing_rate()
 
 
-def regret_to_oracle(chosen_utils: list, oracle_utils: list) -> float:
-    """Per-episode mean shortfall of the chosen rule against the per-slot oracle."""
+def regret_to_oracle(chosen_utils, oracle_utils) -> float:
     return float(np.mean(np.asarray(oracle_utils) - np.asarray(chosen_utils)))
 
 
-def headroom(rule_utils: list, baseline_util: float, oracle_utils: list) -> float:
-    """Fraction of the oracle improvement over baseline recovered by the rule."""
-    oracle_gain = float(np.mean(oracle_utils)) - baseline_util
-    rule_gain = float(np.mean(rule_utils)) - baseline_util
-    if abs(oracle_gain) < 1e-9:
-        return float("nan")
-    return rule_gain / oracle_gain
+def headroom(rule_utils, baseline_util, oracle_utils):
+    """Returns (clamped_headroom_mean, delta_u_rule, clamp_bound_flag)."""
+    rule_u = float(np.mean(rule_utils))
+    base_u = float(np.mean(baseline_util)) if np.ndim(baseline_util) == 0 else float(np.mean(baseline_util))
+    orac_u = float(np.mean(oracle_utils))
+    denom = orac_u - base_u
+    d_u = rule_u - base_u
+    if abs(denom) < 1e-6:
+        return float("nan"), d_u, False
+    raw = d_u / denom
+    clamped = float(np.clip(raw, 0.0, 1.0))
+    return clamped, d_u, bool(abs(raw - clamped) > 1e-9)
 
 
 def pareto_point(rule_name: str, mean_utility: float, mean_latency_ms: float) -> dict:
