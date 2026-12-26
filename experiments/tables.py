@@ -275,6 +275,7 @@ def build_table6_astar_comparison(summary: dict, cfg: dict) -> TableData:
     variants = [
         ("FedDRL-RSMA (paper greedy)", "FedDRL-RSMA", None),
         ("FedDRL-RSMA + $A^*$", "FedDRL-RSMA (A*)", None),
+        ("FedDRL-RSMA + $A^*$ ($\\gamma Q$)", "FedDRL-RSMA (A*+Q)", None),
         ("FedDRL-RSMA + $A^*$ (belief)", "FedDRL-RSMA (A*+belief)", None),
         ("FedDRL-RSMA + $A^*$ ($d=2$)", "FedDRL-RSMA (A*, d=2)", None),
         ("FedDRL-RSMA + dynamic manager", "FedDRL-RSMA (managed)", "midrule"),

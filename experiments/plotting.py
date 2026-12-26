@@ -1244,9 +1244,9 @@ def plot_fig6_policy_heatmaps(summary: dict, cfg: dict, fig_dir: Path, out_root:
 ASTAR_CONTROLLERS = [
     ("FedDRL-RSMA", "Paper (greedy DQN)", "#0b5563"),
     ("FedDRL-RSMA (A*)", "A*", "#d97706"),
-    ("FedDRL-RSMA (A*+belief)", "A* + belief", "#2c6e8a"),
+    ("FedDRL-RSMA (A*+Q)", "A* + gamma-Q", "#b03a48"),
     ("FedDRL-RSMA (A*, d=2)", "A*, d = 2", "#7a5195"),
-    ("FedDRL-RSMA (managed)", "Dynamic manager", "#b03a48"),
+    ("FedDRL-RSMA (managed)", "Dynamic manager", "#2c6e8a"),
 ]
 
 

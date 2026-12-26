@@ -1,6 +1,6 @@
 # VI. Simulation Results and Discussion
 
-> Auto-generated from `results/summary/summary.json` over **810 runs** (5 seeds: `[42, 43, 44, 45, 46]`). 
+> Auto-generated from `results/summary/summary.json` over **1235 runs** (5 seeds: `[42, 43, 44, 45, 46]`). 
 > All entries are **mean ± 95% CI** (two-sided Student-t). Normalization anchors and the 16-dim PCA basis are fitted **exclusively on the training calibration split** and frozen for validation/test. 
 > Presentation follows the WSDM experiment format (grouped tables, bold best / underlined second-best, 95% CI plots, overhead sensitivity).
 
@@ -25,50 +25,50 @@
 
 | Method | Utility ↑ | SE (bps/Hz) ↑ | EE (Mbit/J) ↑ | uRLLC AoI (slots) ↓ | QoS Viol. (%) ↓ | Comm. (MB) ↓ | Aggregations ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Heuristic | `0.108 ± 0.042` | `1.465 ± 0.028` | `14.98 ± 0.29` | `2.25 ± 0.00` | `0.3 ± 0.2` | `0.0 ± 0.0` | `0 ± 0` |
-| Centralized DRL | `0.240 ± 0.121` | `2.651 ± 0.303` | `33.17 ± 3.79` | `4.07 ± 2.07` | `5.8 ± 3.7` | `402.4 ± 0.0` | `100 ± 0` |
-| FedDRL-NOMA | `0.400 ± 0.069` | `3.608 ± 0.294` | `41.73 ± 1.88` | `3.22 ± 2.45` | `9.0 ± 4.0` | `129.9 ± 61.5` | `17 ± 8` |
-| FedDRL-RSMA (fixed tau=1) | `0.261 ± 0.043` | `2.781 ± 0.612` | `34.79 ± 7.65` | `4.01 ± 3.08` | `6.4 ± 3.0` | `772.1 ± 0.0` | `100 ± 0` |
-| FedDRL-RSMA (fixed tau=4) | `0.344 ± 0.123` | `2.952 ± 0.778` | `34.52 ± 6.03` | `2.24 ± 0.80` | `5.9 ± 1.7` | `193.2 ± 0.0` | `25 ± 0` |
-| FedDRL-RSMA (fixed tau=16) | `0.345 ± 0.132` | `2.953 ± 0.518` | `33.84 ± 3.39` | `2.21 ± 0.45` | `8.3 ± 4.6` | `46.5 ± 0.0` | `6 ± 0` |
-| **FedDRL-RSMA** | `0.372 ± 0.055` | `3.061 ± 0.486` | `36.08 ± 2.70` | `2.05 ± 1.00` | `5.3 ± 1.1` | `159.2 ± 31.5` | `21 ± 4` |
+| Heuristic | `0.108 ± 0.017` | `1.465 ± 0.012` | `14.98 ± 0.12` | `2.25 ± 0.00` | `0.3 ± 0.1` | `0.0 ± 0.0` | `0 ± 0` |
+| Centralized DRL | `0.240 ± 0.050` | `2.651 ± 0.125` | `33.17 ± 1.56` | `4.07 ± 0.86` | `5.8 ± 1.5` | `402.4 ± 0.0` | `100 ± 0` |
+| FedDRL-NOMA | `0.400 ± 0.029` | `3.608 ± 0.122` | `41.73 ± 0.78` | `3.22 ± 1.01` | `9.0 ± 1.6` | `129.9 ± 25.4` | `17 ± 3` |
+| FedDRL-RSMA (fixed tau=1) | `0.261 ± 0.018` | `2.781 ± 0.253` | `34.79 ± 3.16` | `4.01 ± 1.27` | `6.4 ± 1.3` | `772.1 ± 0.0` | `100 ± 0` |
+| FedDRL-RSMA (fixed tau=4) | `0.344 ± 0.051` | `2.952 ± 0.321` | `34.52 ± 2.49` | `2.24 ± 0.33` | `5.9 ± 0.7` | `193.2 ± 0.0` | `25 ± 0` |
+| FedDRL-RSMA (fixed tau=16) | `0.345 ± 0.055` | `2.953 ± 0.214` | `33.84 ± 1.40` | `2.21 ± 0.18` | `8.3 ± 1.9` | `46.5 ± 0.0` | `6 ± 0` |
+| **FedDRL-RSMA** | `0.296 ± 0.039` | `2.737 ± 0.185` | `33.01 ± 1.82` | `2.71 ± 0.63` | `5.9 ± 2.2` | `127.8 ± 28.8` | `17 ± 4` |
 
 #### Energy-oriented — (w_SE, w_EE, w_AoI) = (0.2, 0.6, 0.2)
 
 | Method | Utility ↑ | SE (bps/Hz) ↑ | EE (Mbit/J) ↑ | uRLLC AoI (slots) ↓ | QoS Viol. (%) ↓ | Comm. (MB) ↓ | Aggregations ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Heuristic | `0.137 ± 0.041` | `1.465 ± 0.028` | `14.98 ± 0.29` | `2.25 ± 0.00` | `0.3 ± 0.2` | `0.0 ± 0.0` | `0 ± 0` |
-| Centralized DRL | `0.367 ± 0.143` | `2.813 ± 0.617` | `33.25 ± 6.03` | `3.62 ± 1.33` | `7.7 ± 7.6` | `402.4 ± 0.0` | `100 ± 0` |
-| FedDRL-NOMA | `0.480 ± 0.113` | `3.392 ± 0.263` | `38.72 ± 1.25` | `2.58 ± 0.98` | `7.1 ± 4.1` | `171.6 ± 142.4` | `22 ± 18` |
-| FedDRL-RSMA (fixed tau=1) | `0.395 ± 0.092` | `3.318 ± 0.314` | `36.27 ± 3.43` | `4.68 ± 2.33` | `5.5 ± 3.5` | `772.1 ± 0.0` | `100 ± 0` |
-| FedDRL-RSMA (fixed tau=4) | `0.305 ± 0.131` | `2.537 ± 0.579` | `29.83 ± 4.43` | `4.16 ± 1.88` | `5.5 ± 5.5` | `193.2 ± 0.0` | `25 ± 0` |
-| FedDRL-RSMA (fixed tau=16) | `0.434 ± 0.102` | `3.137 ± 0.340` | `36.19 ± 4.57` | `2.80 ± 0.64` | `9.7 ± 7.8` | `46.5 ± 0.0` | `6 ± 0` |
-| **FedDRL-RSMA** | `0.445 ± 0.112` | `3.036 ± 0.582` | `36.90 ± 4.49` | `2.62 ± 2.48` | `2.1 ± 2.1` | `159.2 ± 31.5` | `21 ± 4` |
+| Heuristic | `0.137 ± 0.017` | `1.465 ± 0.012` | `14.98 ± 0.12` | `2.25 ± 0.00` | `0.3 ± 0.1` | `0.0 ± 0.0` | `0 ± 0` |
+| Centralized DRL | `0.367 ± 0.059` | `2.813 ± 0.255` | `33.25 ± 2.49` | `3.62 ± 0.55` | `7.7 ± 3.1` | `402.4 ± 0.0` | `100 ± 0` |
+| FedDRL-NOMA | `0.480 ± 0.046` | `3.392 ± 0.109` | `38.72 ± 0.52` | `2.58 ± 0.40` | `7.1 ± 1.7` | `171.6 ± 58.8` | `22 ± 8` |
+| FedDRL-RSMA (fixed tau=1) | `0.395 ± 0.038` | `3.318 ± 0.130` | `36.27 ± 1.42` | `4.68 ± 0.96` | `5.5 ± 1.5` | `772.1 ± 0.0` | `100 ± 0` |
+| FedDRL-RSMA (fixed tau=4) | `0.305 ± 0.054` | `2.537 ± 0.239` | `29.83 ± 1.83` | `4.16 ± 0.78` | `5.5 ± 2.3` | `193.2 ± 0.0` | `25 ± 0` |
+| FedDRL-RSMA (fixed tau=16) | `0.434 ± 0.042` | `3.137 ± 0.140` | `36.19 ± 1.89` | `2.80 ± 0.27` | `9.7 ± 3.2` | `46.5 ± 0.0` | `6 ± 0` |
+| **FedDRL-RSMA** | `0.382 ± 0.046` | `3.014 ± 0.191` | `35.45 ± 1.52` | `4.28 ± 1.03` | `5.0 ± 1.3` | `127.8 ± 28.8` | `17 ± 4` |
 
 #### Freshness-oriented — (w_SE, w_EE, w_AoI) = (0.2, 0.2, 0.6)
 
 | Method | Utility ↑ | SE (bps/Hz) ↑ | EE (Mbit/J) ↑ | uRLLC AoI (slots) ↓ | QoS Viol. (%) ↓ | Comm. (MB) ↓ | Aggregations ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Heuristic | `-0.027 ± 0.038` | `1.465 ± 0.028` | `14.98 ± 0.29` | `2.25 ± 0.00` | `0.3 ± 0.2` | `0.0 ± 0.0` | `0 ± 0` |
-| Centralized DRL | `0.080 ± 0.138` | `3.086 ± 0.397` | `35.50 ± 2.56` | `2.80 ± 1.55` | `6.3 ± 4.5` | `402.4 ± 0.0` | `100 ± 0` |
-| FedDRL-NOMA | `0.129 ± 0.065` | `3.193 ± 0.362` | `38.54 ± 2.12` | `2.34 ± 0.29` | `9.3 ± 7.1` | `187.0 ± 130.6` | `24 ± 17` |
-| FedDRL-RSMA (fixed tau=1) | `0.126 ± 0.159` | `2.799 ± 0.755` | `33.72 ± 6.62` | `1.97 ± 1.13` | `7.2 ± 9.1` | `772.1 ± 0.0` | `100 ± 0` |
-| FedDRL-RSMA (fixed tau=4) | `0.126 ± 0.074` | `3.016 ± 0.318` | `33.87 ± 2.98` | `2.16 ± 0.75` | `4.0 ± 3.3` | `193.2 ± 0.0` | `25 ± 0` |
-| FedDRL-RSMA (fixed tau=16) | `0.116 ± 0.034` | `2.852 ± 0.688` | `32.22 ± 6.31` | `2.04 ± 0.48` | `7.7 ± 5.1` | `46.5 ± 0.0` | `6 ± 0` |
-| **FedDRL-RSMA** | `0.158 ± 0.048` | `2.802 ± 0.510` | `33.02 ± 4.44` | `1.70 ± 0.35` | `8.8 ± 8.5` | `159.2 ± 31.5` | `21 ± 4` |
+| Heuristic | `-0.027 ± 0.016` | `1.465 ± 0.012` | `14.98 ± 0.12` | `2.25 ± 0.00` | `0.3 ± 0.1` | `0.0 ± 0.0` | `0 ± 0` |
+| Centralized DRL | `0.080 ± 0.057` | `3.086 ± 0.164` | `35.50 ± 1.06` | `2.80 ± 0.64` | `6.3 ± 1.8` | `402.4 ± 0.0` | `100 ± 0` |
+| FedDRL-NOMA | `0.129 ± 0.027` | `3.193 ± 0.150` | `38.54 ± 0.87` | `2.34 ± 0.12` | `9.3 ± 2.9` | `187.0 ± 53.9` | `24 ± 7` |
+| FedDRL-RSMA (fixed tau=1) | `0.126 ± 0.066` | `2.799 ± 0.312` | `33.72 ± 2.74` | `1.97 ± 0.47` | `7.2 ± 3.7` | `772.1 ± 0.0` | `100 ± 0` |
+| FedDRL-RSMA (fixed tau=4) | `0.126 ± 0.031` | `3.016 ± 0.131` | `33.87 ± 1.23` | `2.16 ± 0.31` | `4.0 ± 1.4` | `193.2 ± 0.0` | `25 ± 0` |
+| FedDRL-RSMA (fixed tau=16) | `0.116 ± 0.014` | `2.852 ± 0.284` | `32.22 ± 2.61` | `2.04 ± 0.20` | `7.7 ± 2.1` | `46.5 ± 0.0` | `6 ± 0` |
+| **FedDRL-RSMA** | `0.083 ± 0.045` | `2.963 ± 0.207` | `34.38 ± 1.55` | `2.60 ± 0.43` | `6.9 ± 2.1` | `127.3 ± 29.2` | `16 ± 4` |
 
 ### Adaptive Meta-DQN τ vs. fixed aggregation intervals
 
 | Aggregation policy | Utility ↑ | Total Comm. (MB) ↓ | UL Comm. (MB) ↓ | DL Comm. (MB) ↓ | Aggregations ↓ | Train Time (s) ↓ |
 |---|---:|---:|---:|---:|---:|---:|
-| Meta-DQN adaptive (proposed) | `0.372 ± 0.055` | `159.2 ± 31.5` | `79.7 ± 15.7` | `79.5 ± 15.7` | `21 ± 4` | `78.8 ± 1.6` |
-| Fixed τ = 1 | `0.261 ± 0.043` | `772.1 ± 0.0` | `386.2 ± 0.0` | `385.9 ± 0.0` | `100 ± 0` | `170.0 ± 42.7` |
-| Fixed τ = 2 | `0.373 ± 0.128` | `386.2 ± 0.0` | `193.2 ± 0.0` | `193.0 ± 0.0` | `50 ± 0` | `157.3 ± 7.5` |
-| Fixed τ = 4 | `0.344 ± 0.123` | `193.2 ± 0.0` | `96.7 ± 0.0` | `96.5 ± 0.0` | `25 ± 0` | `120.6 ± 41.1` |
-| Fixed τ = 8 | `0.315 ± 0.079` | `92.9 ± 0.0` | `46.5 ± 0.0` | `46.3 ± 0.0` | `12 ± 0` | `128.6 ± 6.8` |
-| Fixed τ = 16 | `0.345 ± 0.132` | `46.5 ± 0.0` | `23.4 ± 0.0` | `23.2 ± 0.0` | `6 ± 0` | `89.2 ± 36.4` |
-| Centralized DRL (full trajectories) | `0.240 ± 0.121` | `402.4 ± 0.0` | `16.5 ± 0.0` | `385.9 ± 0.0` | `100 ± 0` | `109.3 ± 35.7` |
-| Round-robin Heuristic (no FL) | `0.108 ± 0.042` | `0.0 ± 0.0` | `0.0 ± 0.0` | `0.0 ± 0.0` | `0 ± 0` | `0.0 ± 0.0` |
+| Meta-DQN adaptive (proposed) | `0.296 ± 0.039` | `127.8 ± 28.8` | `64.0 ± 14.4` | `63.8 ± 14.4` | `17 ± 4` | `60.6 ± 3.4` |
+| Fixed τ = 1 | `0.261 ± 0.018` | `772.1 ± 0.0` | `386.2 ± 0.0` | `385.9 ± 0.0` | `100 ± 0` | `170.0 ± 17.6` |
+| Fixed τ = 2 | `0.373 ± 0.053` | `386.2 ± 0.0` | `193.2 ± 0.0` | `193.0 ± 0.0` | `50 ± 0` | `157.3 ± 3.1` |
+| Fixed τ = 4 | `0.344 ± 0.051` | `193.2 ± 0.0` | `96.7 ± 0.0` | `96.5 ± 0.0` | `25 ± 0` | `120.6 ± 17.0` |
+| Fixed τ = 8 | `0.315 ± 0.033` | `92.9 ± 0.0` | `46.5 ± 0.0` | `46.3 ± 0.0` | `12 ± 0` | `128.6 ± 2.8` |
+| Fixed τ = 16 | `0.345 ± 0.055` | `46.5 ± 0.0` | `23.4 ± 0.0` | `23.2 ± 0.0` | `6 ± 0` | `89.2 ± 15.0` |
+| Centralized DRL (full trajectories) | `0.240 ± 0.050` | `402.4 ± 0.0` | `16.5 ± 0.0` | `385.9 ± 0.0` | `100 ± 0` | `109.3 ± 14.8` |
+| Round-robin Heuristic (no FL) | `0.108 ± 0.017` | `0.0 ± 0.0` | `0.0 ± 0.0` | `0.0 ± 0.0` | `0 ± 0` | `0.0 ± 0.0` |
 
 ## VI-C. Ablation Study
 
@@ -76,18 +76,18 @@
 
 | Variant | Utility ↑ | SE ↑ | EE (Mbit/J) ↑ | AoI ↓ | Comm. (MB) ↓ |
 |---|---:|---:|---:|---:|---:|
-| Actor-only FL (proposed) | `0.372 ± 0.055` | `3.061 ± 0.486` | `36.08 ± 2.70` | `2.05 ± 1.00` | `159.2 ± 31.5` |
-| Full-model FL (DQN + actor + critic) | `0.335 ± 0.148` | `3.069 ± 0.857` | `35.10 ± 7.43` | `2.83 ± 2.23` | `505.7 ± 91.0` |
+| Actor-only FL (proposed) | `0.296 ± 0.039` | `2.737 ± 0.185` | `33.01 ± 1.82` | `2.71 ± 0.63` | `127.8 ± 28.8` |
+| Full-model FL (DQN + actor + critic) | `0.335 ± 0.061` | `3.069 ± 0.354` | `35.10 ± 3.07` | `2.83 ± 0.92` | `505.7 ± 37.6` |
 
 ### (b) Robustness and scalability (K ∈ {6, 8, 12}, speeds up to 140 km/h; freshness-oriented)
 
 | Scenario | Method | Utility ↑ | SE ↑ | EE (Mbit/J) ↑ | AoI ↓ | QoS Viol. (%) ↓ |
 |---|---|---:|---:|---:|---:|---:|
-| default | FedDRL-RSMA | `0.158 ± 0.048` | `2.802 ± 0.510` | `33.02 ± 4.44` | `1.70 ± 0.35` | `8.8 ± 8.5` |
-| default | FedDRL-NOMA | `0.129 ± 0.065` | `3.193 ± 0.362` | `38.54 ± 2.12` | `2.34 ± 0.29` | `9.3 ± 7.1` |
-| default | FedDRL-RSMA (fixed tau=4) | `0.126 ± 0.074` | `3.016 ± 0.318` | `33.87 ± 2.98` | `2.16 ± 0.75` | `4.0 ± 3.3` |
-| default | Centralized DRL | `0.080 ± 0.138` | `3.086 ± 0.397` | `35.50 ± 2.56` | `2.80 ± 1.55` | `6.3 ± 4.5` |
-| default | Heuristic | `-0.027 ± 0.038` | `1.465 ± 0.028` | `14.98 ± 0.29` | `2.25 ± 0.00` | `0.3 ± 0.2` |
+| default | FedDRL-RSMA | `0.083 ± 0.045` | `2.963 ± 0.207` | `34.38 ± 1.55` | `2.60 ± 0.43` | `6.9 ± 2.1` |
+| default | FedDRL-NOMA | `0.129 ± 0.027` | `3.193 ± 0.150` | `38.54 ± 0.87` | `2.34 ± 0.12` | `9.3 ± 2.9` |
+| default | FedDRL-RSMA (fixed tau=4) | `0.126 ± 0.031` | `3.016 ± 0.131` | `33.87 ± 1.23` | `2.16 ± 0.31` | `4.0 ± 1.4` |
+| default | Centralized DRL | `0.080 ± 0.057` | `3.086 ± 0.164` | `35.50 ± 1.06` | `2.80 ± 0.64` | `6.3 ± 1.8` |
+| default | Heuristic | `-0.027 ± 0.016` | `1.465 ± 0.012` | `14.98 ± 0.12` | `2.25 ± 0.00` | `0.3 ± 0.1` |
 | K6_v120 | FedDRL-RSMA | `0.197 ± 0.060` | `3.031 ± 0.290` | `36.87 ± 4.33` | `1.23 ± 0.32` | `5.2 ± 2.8` |
 | K6_v120 | FedDRL-NOMA | `0.211 ± 0.094` | `3.534 ± 0.591` | `40.63 ± 4.04` | `1.45 ± 0.56` | `4.8 ± 4.8` |
 | K6_v120 | FedDRL-RSMA (fixed tau=4) | `0.196 ± 0.053` | `3.338 ± 0.390` | `38.13 ± 2.31` | `1.44 ± 0.52` | `5.6 ± 3.9` |
@@ -111,11 +111,11 @@
 
 ## VI-D. Discussion and Limitations
 
-- **Adaptive aggregation:** Meta-DQN achieves utility `0.3725` vs. best fixed-τ utility `0.3726` (-0.04%).
-- **Communication savings:** Adaptive τ uses `159.2 MB` vs. `772.1 MB` for τ = 1 (79.4% reduction) and vs. `402.4 MB` for Centralized DRL (60.4% reduction).
-- **RSMA vs. NOMA (throughput):** FedDRL-RSMA utility `0.3725` vs. NOMA `0.4002` (-6.94%); mean uRLLC AoI `2.05` vs. `3.22` mini-slots.
-- **RSMA vs. NOMA (energy):** FedDRL-RSMA utility `0.4452` vs. NOMA `0.4803` (-7.30%); mean uRLLC AoI `2.62` vs. `2.58` mini-slots.
-- **RSMA vs. NOMA (freshness):** FedDRL-RSMA utility `0.1579` vs. NOMA `0.1293` (+22.13%); mean uRLLC AoI `1.70` vs. `2.34` mini-slots.
+- **Adaptive aggregation:** Meta-DQN achieves utility `0.2957` vs. best fixed-τ utility `0.3726` (-20.65%).
+- **Communication savings:** Adaptive τ uses `127.8 MB` vs. `772.1 MB` for τ = 1 (83.4% reduction) and vs. `402.4 MB` for Centralized DRL (68.2% reduction).
+- **RSMA vs. NOMA (throughput):** FedDRL-RSMA utility `0.2957` vs. NOMA `0.4002` (-26.12%); mean uRLLC AoI `2.71` vs. `3.22` mini-slots.
+- **RSMA vs. NOMA (energy):** FedDRL-RSMA utility `0.3819` vs. NOMA `0.4803` (-20.47%); mean uRLLC AoI `4.28` vs. `2.58` mini-slots.
+- **RSMA vs. NOMA (freshness):** FedDRL-RSMA utility `0.0831` vs. NOMA `0.1293` (-35.69%); mean uRLLC AoI `2.60` vs. `2.34` mini-slots.
 - **Scalability:** Freshness-oriented utility moves from `0.1968` (K=6) to `0.0797` (K=12) and `0.0938` at K=12, 140 km/h.
 
 **Limitations.** Section VI of the source draft was empty; all simulation parameters not fixed in Sections III–V (RF chains, path-loss/shadowing, `β_0` reference, NR FBL blocklength mapping, circuit power constants, QoS thresholds, DRL hyperparameters, sketch normalization budgets, and round/episode counts) are explicit **[ASSUMPTION]** choices in `config.yaml` (see root `REPORT.md`). Calibration anchors are min/max-normalized per scenario from training-only calibration rollouts, so weighted utilities are comparable across methods within a scenario but should not be interpreted as absolute physical units across different vehicle counts/speed ranges. Centralized DRL is included as a full-trajectory-sharing reference rather than a strict mathematical upper bound.

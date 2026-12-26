@@ -20,10 +20,10 @@ import numpy as np
 import torch
 
 
-def _true_slot_reward(env, actor, x: np.ndarray, aoi_before: float, belief_expected: bool = False) -> float:
+def _true_slot_reward(env, actor, x: np.ndarray, aoi_before: float, belief_expected: bool = bool):
     """Eq. (44) reward for candidate schedule x under the current env state, WITHOUT
-    mutating the environment. belief_expected=True scores the AoI term with
-    E[AoI(t+1)] = p_succ*1 + (1-p_succ)*(AoI(t)+1) from the shared belief."""
+    mutating the environment. Returns (reward, aoi_after_vector). belief_expected=True
+    scores the AoI term with E[AoI(t+1)] from the shared belief."""
     s_ddpg = env.ddpg_state(x)
     a_raw = actor.act(s_ddpg, noise_std=0.0)
     mapped = env.map_action(a_raw)
@@ -32,16 +32,17 @@ def _true_slot_reward(env, actor, x: np.ndarray, aoi_before: float, belief_expec
     m = env.phy.evaluate(H_rb, x, tx)
     if env.K_U > 0:
         if belief_expected:
-            aoi_after = float(np.mean(env.belief.expected_aoi(env.aoi.delta)))
+            aoi_after = env.belief.expected_aoi(env.aoi.delta)
         else:
-            aoi_after = float(np.mean(np.where(m["u_k"][: env.K_U] > 0, 1.0, aoi_before + 1.0)))
+            aoi_after = np.where(m["u_k"][: env.K_U] > 0, 1.0, aoi_before + 1.0)
     else:
-        aoi_after = 0.0
-    r_t, e_t, d_t = env._normalize_objective(m["SE"], m["EE"], aoi_after)
+        aoi_after = np.zeros(0)
+    aoi_mean = float(np.mean(aoi_after)) if env.K_U > 0 else 0.0
+    r_t, e_t, d_t = env._normalize_objective(m["SE"], m["EE"], aoi_mean)
     utility = float(np.dot(env.weights, [r_t, e_t, -d_t]))
     shortfall = env.qos_shortfall(m["R_user"], m["sched"])
     idle_pen = m["n_idle_rb"] if bool(np.any(~m["sched"])) else 0.0
-    return utility - env.dqn_cfg["lambda_q"] * shortfall - env.dqn_cfg["lambda_i"] * idle_pen
+    return (utility - env.dqn_cfg["lambda_q"] * shortfall - env.dqn_cfg["lambda_i"] * idle_pen), aoi_after
 
 
 def greedy_schedule(env, q_net, aoi_override: np.ndarray | None = None):
@@ -68,16 +69,26 @@ def greedy_schedule(env, q_net, aoi_override: np.ndarray | None = None):
 
 
 class AStarScheduler:
-    """Belief-aware best-first scheduler over the Stage-1 assignment tree."""
+    """Belief-aware best-first scheduler over the Stage-1 assignment tree.
+
+    score_mode: "reward" — terminals scored by the one-step Eq. (44) reward;
+    "value"    — terminals scored r_44 + gamma * max_a' Q(s', a') (one-step lookahead
+                 with the learned value bootstrap; the return-aware remedy for
+                 freshness myopia — s' uses the terminal's realized AoI and an empty
+                 next-slot schedule).
+    """
 
     def __init__(self, env, q_net, actor, max_nodes: int = 300, early_stop: int = 25,
-                 use_belief_scoring: bool = False):
+                 use_belief_scoring: bool = False, score_mode: str = "reward",
+                 gamma: float | None = None):
         self.env = env
         self.q_net = q_net
         self.actor = actor
         self.max_nodes = int(max_nodes)
         self.early_stop = int(early_stop)
         self.use_belief_scoring = bool(use_belief_scoring)
+        self.score_mode = score_mode
+        self.gamma = float(gamma) if gamma is not None else float(env.dqn_cfg.get("gamma", 0.95))
 
     def schedule(self, aoi_override: np.ndarray | None = None, score_fn=None):
         """Returns (x, info) with x the chosen schedule and info = dict(nodes, wall_ms,
@@ -116,9 +127,24 @@ class AStarScheduler:
                 terminals += 1
                 if score_fn is not None:
                     r = score_fn(env, self.actor, x)
+                    aoi_after = None
                 else:
-                    r = _true_slot_reward(env, self.actor, x, aoi_before,
-                                          belief_expected=self.use_belief_scoring and aoi_override is None)
+                    r, aoi_after = _true_slot_reward(env, self.actor, x, aoi_before,
+                                                     belief_expected=self.use_belief_scoring and aoi_override is None)
+                if self.score_mode == "value" and aoi_after is not None:
+                    delta_next = env.aoi.delta.copy()
+                    if env.K_U > 0:
+                        delta_next[: env.K_U] = aoi_after
+                    nxt_aoi = np.minimum(delta_next / env.aoi.delta_clip, 1.0)
+                    parts = [head, nxt_aoi, rmin, np.zeros(env.B * env.K), [1.0]]
+                    if env.use_belief:
+                        parts.append(env.belief.vector(env))
+                    s_next = np.concatenate(parts).astype(np.float32)
+                    mask_next = env.dqn_action_mask(np.zeros((env.B, env.K)), 1.0)
+                    with torch.no_grad():
+                        q_next = self.q_net.net(torch.tensor(s_next, dtype=torch.float32)).numpy()
+                    if np.any(mask_next):
+                        r = r + self.gamma * float(np.max(q_next[mask_next]))
                 if r > best_r:
                     best_r, best_x = r, x.copy()
                 if terminals >= self.early_stop:
@@ -132,5 +158,6 @@ class AStarScheduler:
             "terminals": terminals,
             "wall_ms": (time.perf_counter() - t0) * 1e3,
             "belief_scoring": self.use_belief_scoring,
+            "score_mode": self.score_mode,
         }
         return best_x, info

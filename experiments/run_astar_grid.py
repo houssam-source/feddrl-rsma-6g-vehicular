@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent.parent
 METHODS = [
     ("FedDRL-RSMA", "greedy"),
     ("FedDRL-RSMA (A*)", "astar"),
+    ("FedDRL-RSMA (A*+Q)", "astar_q"),
     ("FedDRL-RSMA (A*+belief)", "astar_belief"),
     ("FedDRL-RSMA (A*, d=2)", "astar_d2"),
     ("FedDRL-RSMA (managed)", "managed"),
@@ -43,6 +44,7 @@ METHODS = [
 SLUGS = {
     "FedDRL-RSMA": "feddrl-rsma",
     "FedDRL-RSMA (A*)": "feddrl-rsma-astar",
+    "FedDRL-RSMA (A*+Q)": "feddrl-rsma-astar-q",
     "FedDRL-RSMA (A*+belief)": "feddrl-rsma-astar-belief",
     "FedDRL-RSMA (A*, d=2)": "feddrl-rsma-astar-d2",
     "FedDRL-RSMA (managed)": "feddrl-rsma-managed",
@@ -57,7 +59,8 @@ def evaluate_controller(env, q_net, actor, cfg, variant, seed):
 
     acfg = cfg["agents"]["astar"]
     scheduler = AStarScheduler(env, q_net, actor, acfg["max_nodes"], acfg["early_stop"],
-                               use_belief_scoring=(variant == "astar_belief"))
+                               use_belief_scoring=(variant == "astar_belief"),
+                               score_mode="value" if variant == "astar_q" else "reward")
     manager = DynamicManager(env, q_net, actor, cfg["agents"].get("manager", {})) if variant == "managed" else None
     seed_base = seed + 90000
     tcfg = cfg["training"]
@@ -197,6 +200,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--scenarios", default="default,K12_v140")
+    p.add_argument("--ops", default="")
     p.add_argument("--seeds", default="")
     args = p.parse_args()
 
@@ -204,7 +208,8 @@ def main():
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else [int(s) for s in cfg["seed_list"]]
     ops = ["throughput", "energy", "freshness"]
     scenarios = args.scenarios.split(",")
-    ops_for = lambda sc: ops if sc == "default" else ["throughput", "freshness"]
+    ops_for = lambda sc: ([o for o in ops if o in args.ops.split(",")] if args.ops
+                          else (ops if sc == "default" else ["throughput", "freshness"]))
     jobs = [(sc, op, s) for sc in scenarios for op in ops_for(sc) for s in seeds]
     print(f"[astar-grid] {len(jobs)} jobs x {len(METHODS)} controllers, {args.workers} workers", flush=True)
 
