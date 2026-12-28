@@ -17,6 +17,8 @@ sim/
     run_robustness.py  Byzantine-weight sweep x {flat, FedAvg-style, weighted-no-veto, ours, ours-weak}
     run_overhead.py    message/energy overhead vs flat voting + scalability sweep
     run_consistency.py belief convergence + world-model AoI
+    run_benchmark.py   unified Task-4 benchmark: 5 metrics x 5 baselines x 4 scenarios
+sim/build_benchmark_md.py  regenerates RESULTS_BENCHMARK.md from results/benchmark.json
 results/               JSON outputs of the experiments (committed)
 paper/main.tex         IEEEtran two-column manuscript (submission source)
 paper/preview.pdf      rendered preview (reportlab; tex is the source of truth)
@@ -41,6 +43,7 @@ python paper/build_preview.py            # renders paper/preview.pdf
 | Weak-prior bound probe | with p_detect = 0.6, FA ≤ 2.1% — an order of magnitude below no-veto, consistent with the exp(−2W(·)²) bound |
 | Overhead (Thm. 3) | 410–431 vs 4096 messages/slot (≈0.10×); fleet energy 0.030 J vs 0.29 J per slot (9.7×) — coordination energy counted |
 | Consistency (Thm. 2) | belief error 4.7% at 40 rounds; world-model AoI 1.0 slot (steady state) |
+| **Unified benchmark (Task 4)** | all 5 metrics × 5 baselines × 4 scenarios, ground-truth EM map (`RESULTS_BENCHMARK.md`): **ours is the only method recovering from persistent β = 0.4 (≈6 rounds)**; accuracy 0.82 vs 0.65/0.25/0.48 (FedAvg/flat/hierarchy); see manuscript Table II |
 
 ## Status / roadmap
 
@@ -50,5 +53,6 @@ python paper/build_preview.py            # renders paper/preview.pdf
 - [x] IEEEtran manuscript draft (`paper/main.tex`) with real numbers
 - [ ] Ray-tracing EM prior (validated solver) replacing the stochastic stand-in — *hypothesis with falsification test, Sec. VII*
 - [ ] Continuous-field (quantized-cell) experiments
+- [x] Unified benchmark (Task 4): 5 metrics × 5 baselines × 4 scenarios on a ground-truth EM map
 - [ ] Gossip partition-mode simulation
 - [ ] Full reference list

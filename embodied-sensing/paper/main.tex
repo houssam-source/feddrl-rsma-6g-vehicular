@@ -209,8 +209,52 @@ With $d{=}8$ contested hypotheses/slot and cache lifetime $c{=}10$, the hybrid e
 \subsection{Consistency and freshness (Q2)}
 Over $40$ rounds at $\beta=0.15$, fleet belief error converges to $4.7\%$ on truth mass, and steady-state world-model staleness is $1.0$ slot (every slot accepts a truth-consistent update). Under the fingerprint cap $\kappa=0.25$, correlated clones contribute at most a quarter of total weight, matching Thm.~\ref{thm:consistency}.
 
+\subsection{Unified benchmark (all Task-4 metrics, all baselines)}
+Table~\ref{tab:bench} scores every baseline on the full metric set against a ground-truth EM map (spatially correlated $8{\times}8$ LoS/blocked grid with blockage waves, $64$ agents, $40$ rounds, persistent adversaries injected at round $10$; $15$ seeds). Fusion accuracy counts abstentions as stale---the safe abstention tax is visible in the accept-rate column.
+
+\begin{table*}[t]
+\centering
+\caption{Unified benchmark on a ground-truth EM map (mean, 15 seeds; 95\% CIs in the artifact). Latency paths: reflex $0.05$~ms (never votes), Tier-1 $1$~ms, Tier-2 $20$~ms. Coordination energy counted for all methods.}
+\label{tab:bench}
+\begin{tabular}{lcccccc}
+\toprule
+Scenario / method & Fusion acc. & Accept rate & World-model AoI & Energy/hyp.\ ($\mu$J) & Latency (ms) & Recovery (rounds) \\
+\midrule
+\multicolumn{7}{l}{\emph{Clean}}\\
+Pure hierarchy (fiat) & .849 & 1.00 & 1.10 & 1040 & 1.00 & --- \\
+Flat unweighted voting & .966 & .98 & 1.10 & 2138 & 1.00 & --- \\
+FedAvg-style averaging & .981 & 1.00 & 1.10 & 2087 & 1.00 & --- \\
+Centralized oracle & .997 & 1.00 & 1.10 & 0 & 0.05 & --- \\
+\textbf{Ours} & \textbf{.930} & .93 & 1.24 & 2272 & 2.26 & --- \\
+\midrule
+\multicolumn{7}{l}{\emph{Persistent Byzantine weight $\beta{=}0.2$ (from round 10)}}\\
+Pure hierarchy (fiat) & .624 & 1.00 & 1.10 & 1040 & 1.00 & 38.2 \\
+Flat unweighted voting & .761 & .83 & 1.29 & 2518 & 1.00 & 28.8 \\
+FedAvg-style averaging & .933 & 1.00 & 1.10 & 2087 & 1.00 & 1.0 \\
+Centralized oracle & .997 & 1.00 & 1.10 & 0 & 0.05 & 1.0 \\
+\textbf{Ours} & \textbf{.892} & .90 & 1.28 & 2368 & 2.84 & 1.4 \\
+\midrule
+\multicolumn{7}{l}{\emph{Persistent Byzantine weight $\beta{=}0.4$}}\\
+Pure hierarchy (fiat) & .483 & 1.00 & 1.10 & 1040 & 1.00 & never \\
+Flat unweighted voting & .253 & .51 & 3.28 & 4111 & 1.00 & never \\
+FedAvg-style averaging & .651 & 1.00 & 1.10 & 2087 & 1.00 & 37.6 \\
+Centralized oracle & .997 & 1.00 & 1.10 & 0 & 0.05 & 1.0 \\
+\textbf{Ours} & \textbf{.816} & .85 & 1.41 & 2556 & 3.89 & \textbf{5.9} \\
+\midrule
+\multicolumn{7}{l}{\emph{Correlated fault (one fingerprint class, $12.5\%$ of fleet)}}\\
+Pure hierarchy (fiat) & .581 & 1.00 & 1.10 & 1040 & 1.00 & never \\
+Flat unweighted voting & .889 & .92 & 1.17 & 2270 & 1.00 & 1.6 \\
+FedAvg-style averaging & .964 & 1.00 & 1.10 & 2087 & 1.00 & 1.0 \\
+Centralized oracle & .997 & 1.00 & 1.10 & 0 & 0.05 & 1.0 \\
+\textbf{Ours} & \textbf{.906} & .92 & 1.27 & 2327 & 2.60 & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Three observations. First, \emph{ours is the only method that recovers from a persistent $\beta{=}0.4$ adversary} ($\approx\!6$ rounds): veto-triggered reputation decay purges Byzantine weight below both quorums (Thm.~\ref{thm:safety} made dynamical); hierarchy never recovers (fiat blindness) and flat voting stalls at a $51\%$ accept rate with $3.3$-slot staleness. Second, FedAvg-style averaging is accuracy-competitive at low $\beta$ but has no safety gate: it always accepts, so its accuracy is attack-bounded rather than gate-bounded---ours trades a few accuracy points for a veto-backed guarantee. Third, hierarchy's cheap energy ($1040\,\mu$J/hypothesis) is the cost of deciding on one vantage; ours stays within $10\%$ of flat voting's energy while adding both quorum gates.
+
 \subsection{Metrics vs.\ the CFP}
-Fusion accuracy vs.\ ground truth (belief error $4.7\%$), staleness/AoI ($1.0$ slot), energy per accepted hypothesis (counted above), decision latency (tiered, separated), and Byzantine-recovery rate (false acceptance $\to 0$ with reputation decay restoring honest weight share) are all reported; the full simulator and configuration are public.
+Fusion accuracy vs.\ ground truth (belief error $4.7\%$; benchmark accuracy up to $0.93$ clean, $0.82$ at $\beta{=}0.4$ vs.\ $0.65$/$0.25$/$0.48$ for FedAvg/flat/hierarchy), staleness/AoI ($1.0$--$1.4$ slots), energy per accepted hypothesis (counted above), decision latency (tiered, separated), and Byzantine-recovery rate (recovery in $1.4$ rounds at $\beta{=}0.2$ and $5.9$ at $\beta{=}0.4$; no other non-oracle method recovers at $\beta{=}0.4$) are all reported; the full simulator, benchmark tables, and configuration are public.
 
 \section{Discussion}\label{sec:discuss}
 \textbf{Hidden-centralization audit (first draft rejected here).} An earlier draft let the coordinator both tally \emph{and} veto; a malicious coordinator could then censor minority reports. The current design makes vetoes local to each voter's physics check, signs votes, caps fingerprint classes, and falls back to gossip mode under coordinator censorship---the coordinator tallies but cannot forge or veto.

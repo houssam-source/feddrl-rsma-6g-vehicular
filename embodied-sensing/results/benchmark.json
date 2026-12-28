@@ -1,0 +1,551 @@
+{
+  "grid": 8,
+  "n_agents": 64,
+  "rounds": 40,
+  "inject_round": 10,
+  "metrics": [
+    "fusion_accuracy",
+    "accept_rate",
+    "world_model_aoi",
+    "energy_per_hypothesis_uJ",
+    "decision_latency_ms",
+    "byzantine_recovery_rounds"
+  ],
+  "methods": [
+    "hierarchy",
+    "flat",
+    "fedavg",
+    "oracle",
+    "ours"
+  ],
+  "results": {
+    "clean": {
+      "hierarchy": {
+        "fusion_accuracy": {
+          "mean": 0.8486458333333332,
+          "ci95": 0.006295267641325972
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 1040.000000000018,
+          "ci95": 4.602678235682431e-13
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "flat": {
+        "fusion_accuracy": {
+          "mean": 0.9664583333333333,
+          "ci95": 0.003552343547001882
+        },
+        "accept_rate": {
+          "mean": 0.976085896164021,
+          "ci95": 0.0029119033592401315
+        },
+        "world_model_aoi": {
+          "mean": 1.0968229166666665,
+          "ci95": 0.09622116015740526
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2137.766899846678,
+          "ci95": 7.192690703845184
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "fedavg": {
+        "fusion_accuracy": {
+          "mean": 0.9808333333333333,
+          "ci95": 0.0033853107248380714
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2086.6031746031617,
+          "ci95": 6.683334817277735
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "oracle": {
+        "fusion_accuracy": {
+          "mean": 0.996875,
+          "ci95": 0.0031629363994027234
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 0.0,
+          "ci95": 0.0
+        },
+        "decision_latency_ms": {
+          "mean": 0.05,
+          "ci95": 4.4418171880010265e-18
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "ours": {
+        "fusion_accuracy": {
+          "mean": 0.9304166666666667,
+          "ci95": 0.00968820493253599
+        },
+        "accept_rate": {
+          "mean": 0.9338715277777777,
+          "ci95": 0.009467596684267431
+        },
+        "world_model_aoi": {
+          "mean": 1.2417708333333335,
+          "ci95": 0.1238000124411941
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2272.259581291694,
+          "ci95": 28.145864704643838
+        },
+        "decision_latency_ms": {
+          "mean": 2.2564409722222223,
+          "ci95": 0.17988433700108117
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      }
+    },
+    "byzantine_0.2": {
+      "hierarchy": {
+        "fusion_accuracy": {
+          "mean": 0.6236458333333333,
+          "ci95": 0.060740778583011024
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 1040.000000000018,
+          "ci95": 4.602678235682431e-13
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 38.2,
+          "ci95": 3.4083718107037564
+        }
+      },
+      "flat": {
+        "fusion_accuracy": {
+          "mean": 0.7608854166666668,
+          "ci95": 0.02213324243570273
+        },
+        "accept_rate": {
+          "mean": 0.8296643518518517,
+          "ci95": 0.013809815619693015
+        },
+        "world_model_aoi": {
+          "mean": 1.2868229166666665,
+          "ci95": 0.12512792422444155
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2517.9100025762887,
+          "ci95": 45.538009466472126
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 28.8,
+          "ci95": 7.4541869040157565
+        }
+      },
+      "fedavg": {
+        "fusion_accuracy": {
+          "mean": 0.9333854166666667,
+          "ci95": 0.017317778844885695
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2086.6031746031617,
+          "ci95": 6.683334817277735
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.0,
+          "ci95": 0.0
+        }
+      },
+      "oracle": {
+        "fusion_accuracy": {
+          "mean": 0.996875,
+          "ci95": 0.0031629363994027234
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 0.0,
+          "ci95": 0.0
+        },
+        "decision_latency_ms": {
+          "mean": 0.05,
+          "ci95": 4.4418171880010265e-18
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.0,
+          "ci95": 0.0
+        }
+      },
+      "ours": {
+        "fusion_accuracy": {
+          "mean": 0.8923958333333333,
+          "ci95": 0.012413490039215548
+        },
+        "accept_rate": {
+          "mean": 0.9030162863756616,
+          "ci95": 0.010034316044722134
+        },
+        "world_model_aoi": {
+          "mean": 1.2840625000000003,
+          "ci95": 0.11935674834294034
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2367.9127939527702,
+          "ci95": 32.222222598070296
+        },
+        "decision_latency_ms": {
+          "mean": 2.842690558862434,
+          "ci95": 0.19065200484972059
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.4,
+          "ci95": 0.36022314072129114
+        }
+      }
+    },
+    "byzantine_0.4": {
+      "hierarchy": {
+        "fusion_accuracy": {
+          "mean": 0.48296875,
+          "ci95": 0.06338400119619214
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 1040.000000000018,
+          "ci95": 4.602678235682431e-13
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "flat": {
+        "fusion_accuracy": {
+          "mean": 0.2531770833333333,
+          "ci95": 0.030225793009922893
+        },
+        "accept_rate": {
+          "mean": 0.5125698578042327,
+          "ci95": 0.026213796076017044
+        },
+        "world_model_aoi": {
+          "mean": 3.2777083333333334,
+          "ci95": 0.4614804839103086
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 4110.502204051778,
+          "ci95": 199.77323199885365
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "fedavg": {
+        "fusion_accuracy": {
+          "mean": 0.6513020833333333,
+          "ci95": 0.02847618807068525
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2086.6031746031617,
+          "ci95": 6.683334817277735
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 37.6,
+          "ci95": 4.544495747605008
+        }
+      },
+      "oracle": {
+        "fusion_accuracy": {
+          "mean": 0.996875,
+          "ci95": 0.0031629363994027234
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 0.0,
+          "ci95": 0.0
+        },
+        "decision_latency_ms": {
+          "mean": 0.05,
+          "ci95": 4.4418171880010265e-18
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.0,
+          "ci95": 0.0
+        }
+      },
+      "ours": {
+        "fusion_accuracy": {
+          "mean": 0.8163020833333334,
+          "ci95": 0.016268039630696934
+        },
+        "accept_rate": {
+          "mean": 0.8481241732804232,
+          "ci95": 0.01164840294228459
+        },
+        "world_model_aoi": {
+          "mean": 1.4060937500000001,
+          "ci95": 0.1708336568899375
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2555.72995900267,
+          "ci95": 44.589343003426116
+        },
+        "decision_latency_ms": {
+          "mean": 3.885640707671958,
+          "ci95": 0.22131965590340716
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 5.933333333333334,
+          "ci95": 4.935903426631952
+        }
+      }
+    },
+    "correlated": {
+      "hierarchy": {
+        "fusion_accuracy": {
+          "mean": 0.5809895833333333,
+          "ci95": 0.02703981771199924
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 1040.000000000018,
+          "ci95": 4.602678235682431e-13
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "flat": {
+        "fusion_accuracy": {
+          "mean": 0.8893229166666666,
+          "ci95": 0.012893789103816751
+        },
+        "accept_rate": {
+          "mean": 0.9197664517195766,
+          "ci95": 0.009707352017878878
+        },
+        "world_model_aoi": {
+          "mean": 1.1723958333333333,
+          "ci95": 0.10956986714894307
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2269.5336779385907,
+          "ci95": 23.147467431332892
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.6,
+          "ci95": 0.7796322779932146
+        }
+      },
+      "fedavg": {
+        "fusion_accuracy": {
+          "mean": 0.9642187500000001,
+          "ci95": 0.009694369965489131
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2086.6031746031617,
+          "ci95": 6.683334817277735
+        },
+        "decision_latency_ms": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.0,
+          "ci95": 0.0
+        }
+      },
+      "oracle": {
+        "fusion_accuracy": {
+          "mean": 0.996875,
+          "ci95": 0.0031629363994027234
+        },
+        "accept_rate": {
+          "mean": 1.0,
+          "ci95": 0.0
+        },
+        "world_model_aoi": {
+          "mean": 1.0953125,
+          "ci95": 0.09646956018178308
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 0.0,
+          "ci95": 0.0
+        },
+        "decision_latency_ms": {
+          "mean": 0.05,
+          "ci95": 4.4418171880010265e-18
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.0,
+          "ci95": 0.0
+        }
+      },
+      "ours": {
+        "fusion_accuracy": {
+          "mean": 0.9057812500000001,
+          "ci95": 0.011157292707263509
+        },
+        "accept_rate": {
+          "mean": 0.9159474206349209,
+          "ci95": 0.010940120965117152
+        },
+        "world_model_aoi": {
+          "mean": 1.2704166666666665,
+          "ci95": 0.15329850235242146
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2327.291005892836,
+          "ci95": 32.70383251067588
+        },
+        "decision_latency_ms": {
+          "mean": 2.5969990079365077,
+          "ci95": 0.20786229833722578
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.0,
+          "ci95": 0.0
+        }
+      }
+    }
+  }
+}
