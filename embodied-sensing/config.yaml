@@ -1,0 +1,65 @@
+# Embodied Active Sensing — coordination protocol
+# Every value not fixed by the IoTJ problem statement is marked [ASSUMPTION] and lives here.
+
+fleet:
+  n_agents: 256                # [ASSUMPTION] massive fleet scale (power of two for clustering)
+  n_clusters: 16               # [ASSUMPTION] Tier-1 cluster count; 16 agents per cluster
+  agents_per_cluster: 16
+  tiers: 3                     # device reflex -> cluster coordinator -> cloud twin
+
+sensing:
+  hypotheses: ["los", "blocked", "scatterer_moved"]   # discrete hypothesis space H
+  p_honest_correct: 0.85       # [ASSUMPTION] P(honest vote = ground truth | quality)
+  snr_quality_map:             # sensing quality q_i from probe SNR, piecewise [ASSUMPTION]
+    snr_thresholds_db: [0, 10, 20]
+    quality_levels: [0.4, 0.7, 1.0]
+  obs_staleness_slots: 8       # [ASSUMPTION] observation freshness decay constant (slots)
+
+trust:
+  # vote weight w_i = q_i * r_i * f_i   (quality x reputation x freshness)
+  reputation_init: 0.5         # [ASSUMPTION] cold-start reputation
+  reputation_lr: 0.15          # [ASSUMPTION] EMA step toward outcome verdict
+  reputation_floor: 0.05       # Byzantine decay floor (Sybil re-entry guard)
+  physics_penalty: 0.9         # reputation multiplier when physics arbiter vetoes an agent's vote
+
+fusion:
+  operator: "dempster_shafer"  # chosen over Bayesian pooling / log-opinion pooling; see paper Sec. IV-D
+  ds_rule: "conjunctive"       # with open-world "unknown" mass absorbing conflict
+  unknown_prior: 0.2           # [ASSUMPTION] prior ignorance mass
+  quorum_tau: 0.6              # acceptance: weighted support >= tau
+  physics_quorum_phi: 0.4      # acceptance: physics-consistent weight >= phi  (Byzantine safety bound)
+  veto_threshold: 0.05         # hypotheses with physics-violating mass above this are vetoed
+
+physics_arbiter:
+  # Non-standard mechanism (Task 5): EM-propagation prior forward-simulates each hypothesis's
+  # signature and vetoes votes whose implied observation contradicts accepted physics.
+  enabled: true
+  p_detect_violation: 0.95     # [ASSUMPTION] P(prior flags a physics-inconsistent vote)
+  p_false_accuse: 0.02         # [ASSUMPTION] P(prior vetoes a consistent vote) -- kept honest
+
+energy:                         # all Joules [ASSUMPTION] representative 6G IoT radio numbers
+  e_tx_vote_j: 4.5e-5          # 20 B vote message @ 0 dBm, 28 GHz
+  e_rx_j: 2.0e-5
+  e_probe_j: 3.0e-3            # active beam sweep
+  e_reflex_j: 1.0e-6           # local reflex (no TX)
+  battery_j: 5.0               # [ASSUMPTION] coin-cell+harvest budget per decision window
+  slot_budget_ms: 0.125        # 6G mini-slot
+
+latency:
+  reflex_ms: 0.05              # Tier-0 hard real-time path (never votes)
+  cluster_round_ms: 1.0        # [ASSUMPTION] Tier-1 vote+fusion round
+  cloud_round_ms: 20.0         # [ASSUMPTION] Tier-2 escalation round
+
+escalation:
+  # escalation by vote margin: accept locally if margin >= margin_local, else escalate
+  margin_local: 0.2            # [ASSUUMPTION] normalized top-2 mass gap
+  p_disagreement: [0.01, 0.1, 0.3]   # sweep for overhead experiment
+
+threat:
+  byzantine_weight_sweep: [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+  byzantine_strategy: "push_false_blocked"   # all Byzantine weight pushes a false "blocked" on a LoS link
+  correlated_fault_fraction: 0.2             # fraction of honest agents sharing one vantage/failure mode
+
+simulation:
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  trials_per_point: 400

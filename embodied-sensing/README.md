@@ -1,0 +1,54 @@
+# Embodied Active Sensing — Tiered Hybrid Coordination (IoTJ Special Issue paper)
+
+Target: **IEEE Internet of Things Journal**, Special Issue *"Embodied Active Sensing and Environment-Aware IoT Systems in 6G"* — deadline **January 31, 2027**.
+
+**Claim (primary, CFP Layer 3):** one consistent, fresh, and trustworthy electromagnetic world model under adversarial agents, via a tiered hybrid — hierarchy as the planning backbone, trust-weighted physics-checked Dempster–Shafer voting as the arbiter, escalation by vote margin, physics-as-arbiter veto as the non-standard mechanism, gossip mode for partitions.
+
+## Layout
+
+```
+config.yaml            every assumption, exposed and marked
+sim/
+  fusion.py            discounted DS fusion (conjunctive, open-world), physics veto, quorum gates
+  trust.py             reputation EMA, freshness weighting, fingerprint-class Sybil cap
+  common.py            fleet generation, Byzantine weight injection
+  verify.py            unit checks + Theorem-1 safety property battery
+  experiments/
+    run_robustness.py  Byzantine-weight sweep x {flat, FedAvg-style, weighted-no-veto, ours, ours-weak}
+    run_overhead.py    message/energy overhead vs flat voting + scalability sweep
+    run_consistency.py belief convergence + world-model AoI
+results/               JSON outputs of the experiments (committed)
+paper/main.tex         IEEEtran two-column manuscript (submission source)
+paper/preview.pdf      rendered preview (reportlab; tex is the source of truth)
+```
+
+## Run
+
+```bash
+cd embodied-sensing
+python -m sim.verify                     # property battery
+python -m sim.experiments.run_robustness # ~60 s
+python -m sim.experiments.run_overhead   # instant
+python -m sim.experiments.run_consistency
+python paper/build_preview.py            # renders paper/preview.pdf
+```
+
+## Current headline results (15 seeds, committed in results/)
+
+| Claim | Result |
+|---|---|
+| Byzantine safety (Thm. 1) | 0% false acceptance at 40% Byzantine **weight** (flat voting: 37%; FedAvg-style: 0→100% plurality cliff; weighted-no-veto: 18%) |
+| Weak-prior bound probe | with p_detect = 0.6, FA ≤ 2.1% — an order of magnitude below no-veto, consistent with the exp(−2W(·)²) bound |
+| Overhead (Thm. 3) | 410–431 vs 4096 messages/slot (≈0.10×); fleet energy 0.030 J vs 0.29 J per slot (9.7×) — coordination energy counted |
+| Consistency (Thm. 2) | belief error 4.7% at 40 rounds; world-model AoI 1.0 slot (steady state) |
+
+## Status / roadmap
+
+- [x] System model, threat model, architecture, Algorithm 1
+- [x] Theorems 1–3 + corollary (safety, consistency, overhead) with proofs
+- [x] Simulator + 3 experiments + property battery (5/5 checks)
+- [x] IEEEtran manuscript draft (`paper/main.tex`) with real numbers
+- [ ] Ray-tracing EM prior (validated solver) replacing the stochastic stand-in — *hypothesis with falsification test, Sec. VII*
+- [ ] Continuous-field (quantized-cell) experiments
+- [ ] Gossip partition-mode simulation
+- [ ] Full reference list

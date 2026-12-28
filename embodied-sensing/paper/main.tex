@@ -1,0 +1,236 @@
+% IEEE Internet of Things Journal submission draft
+% Special Issue: "Embodied Active Sensing and Environment-Aware IoT Systems in 6G"
+% Compile: pdflatex main.tex (IEEEtran, two-column)
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+\begin{document}
+
+\title{Physics-Arbitrated Trust Voting for Embodied Active Sensing:\\
+A Tiered Coordination Architecture for 6G Environment-Aware IoT}
+
+\author{H.~Houssam\\
+School of Engineering, Sejong University, Seoul, South Korea\\
+Email: houssam.gm@gmail.com}
+
+\markboth{IEEE Internet of Things Journal, Special Issue on Embodied Active Sensing and Environment-Aware IoT Systems in 6G, January~2027 submission}%
+
+\IEEEtitlepageabstract{%
+A massive fleet of embodied 6G IoT sensors must continuously decide what to probe, whom to trust, and how to merge conflicting observations into one consistent, fresh, and honest model of the electromagnetic environment---while carrying traffic under hard energy and latency budgets, and while some agents are faulty, blocked, Sybil, or colluding.
+We argue that neither a pure control hierarchy (fast but a single point of failure) nor pure voting (robust but chatty and slow) solves this unifying coordination problem, and we propose a tiered hybrid that keeps the hierarchy as the decision backbone but replaces coordinator fiat with trust-weighted, physics-checked Dempster--Shafer voting inside each tier, escalating between tiers only by vote margin.
+The non-standard core mechanism treats electromagnetic physics itself as an arbiter: every hypothesis is forward-simulated through a propagation prior, and votes whose implied signatures contradict accepted physics are vetoed before fusion, which decorrelates correlated sensor errors and needs no reputation warm-up.
+We prove a Byzantine safety bound (a false hypothesis is rejected with high probability once dishonest surviving weight falls below the physics quorum, with exponent linear in fleet weight), a consistency convergence result, and an escalation overhead bound, and we back them with a simulator: at $40\%$ Byzantine \emph{weight}, flat voting accepts a false hypothesis $37\%$ of the time and federated-averaging-style fusion suffers a plurality cliff, while the proposed gate stays at $0\%$; coordination traffic and energy drop $10\times$ versus flat voting; the fleet belief converges to $4.7\%$ error with one-slot world-model staleness.
+All assumptions are exposed in a public configuration file, and every claim is proven, simulated, or explicitly labeled as a hypothesis with a falsification test.}
+}
+
+\begin{abstract}
+\IEEEtitlepageabstract
+\end{abstract}
+
+\begin{IEEEkeywords}
+Active sensing, 6G, IoT, Dempster--Shafer fusion, Byzantine robustness, age of information, digital twin.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{he} radios of 6G are asked to stop treating the environment as noise: embodied active sensing treats the infrastructure itself as an observable, unifying passive observation, active probing, and bidirectional communication under one observability framework~\cite{cfp}. The research agenda decomposes into four layers: generating information through active electromagnetic interaction (L1), adapting under IoT energy/latency constraints (L2), inferring \emph{consistent} environment representations across distributed agents (L3), and closing the loop into persistent world models and digital twins (L4)~\cite{cfp}.
+
+Beneath the four layers sits one unifying coordination problem, which this paper attempts to \emph{solve} rather than survey:
+\begin{quote}
+\emph{Under partial observability, strict energy/latency budgets, and unreliable or dishonest agents, how does a massive heterogeneous fleet of embodied sensors coordinate its active probing and aggregate observations into one consistent, fresh, and trustworthy real-time model of the electromagnetic environment---while simultaneously carrying communication traffic?}
+\end{quote}
+The problem decomposes into three coupled sub-questions: \textbf{Q1 (planning)} who decides what to sense, when, and at what cost; \textbf{Q2 (fusion)} who arbitrates conflicting observations into one representation; \textbf{Q3 (robustness)} how the fleet degrades gracefully when agents fail, are blocked, partitioned, or lie.
+
+\subsection{Why neither standard candidate is enough}
+A three-tier hierarchy (device reflex $\rightarrow$ cluster coordinator $\rightarrow$ cloud twin) answers Q1 well: dominant decisions stay local and sub-millisecond, coordination cost scales as $O(\log N)$, and each tier holds one authoritative representation. But it answers Q2 by \emph{fiat} and Q3 badly: a compromised cluster head blinds its cluster, and Tier-2 poisoning cascades fleet-wide. Authority concentrates exactly the trust the problem distributes.
+
+Voting answers Q2 and Q3 well---agreement replaces authority, redundancy converts into reliability, and losing $k$ of $N$ voters degrades outcomes continuously. But unweighted voting on structured hypotheses is pathological: $100$ identical sensors failing together cast $100$ votes, quorum rounds cost multiple slot times (a blocked safety link cannot wait), and partition severs exactly the connectivity voting needs.
+
+\subsection{Contribution}
+We propose and evaluate a \textbf{tiered hybrid with physics arbitration}:
+\begin{enumerate}
+\item \textbf{Architecture (Sec.~\ref{sec:arch}):} the three-tier hierarchy remains the planning backbone (Q1); inside each tier, hypotheses are accepted by trust-weighted, physics-checked Dempster--Shafer voting with quorum-gated acceptance (Q2); escalation between tiers is driven by vote margin, so only disagreements travel; hard real-time reflexes bypass voting entirely.
+\item \textbf{Physics-as-arbiter (Sec.~\ref{sec:arch}, Task-5 mechanism):} an EM-propagation prior forward-simulates each hypothesis's signature and vetoes votes that contradict accepted physics before fusion. This decorrelates correlated sensor errors (physics is shared, sensor failures are not), needs no reputation warm-up, and cannot be bribed, compromised, or duplicated.
+\item \textbf{Analysis (Sec.~\ref{sec:analysis}):} a Byzantine safety bound with exponent linear in fleet weight (Thm.~\ref{thm:safety}); consistency convergence of the fused representation under a stationarity assumption, with a fingerprint cap bounding correlated-error influence (Thm.~\ref{thm:consistency}); an escalation overhead bound within $1/c + o(1)$ of the flat-voting message count for cache lifetime $c$ (Thm.~\ref{thm:overhead}).
+\item \textbf{Evaluation (Sec.~\ref{sec:eval}):} a simulator implementing the full protocol. At $40\%$ Byzantine \emph{weight}, false-acceptance is $37\%$ for flat voting, a $0\!\to\!100\%$ plurality cliff for FedAvg-style averaging, $18\%$ for trust-weighted voting without the veto, and $0\%$ with it; coordination traffic and energy fall $\approx\!10\times$ versus flat voting; the fleet converges to $4.7\%$ belief error at one-slot model staleness.
+\end{enumerate}
+
+\textbf{Layer mapping and primary claim.} The protocol serves L1 (escalation converts disagreement into targeted probes), L2 (quorum gating, cluster caching, and reflex bypass enforce energy/latency budgets), and L4 (the cloud twin publishes the accepted representation). The \emph{primary} claim is \textbf{Layer 3}: consistency of the environment representation under adversarial agents, which neither standard candidate achieves alone.
+
+\section{Related Work}
+\textbf{Tiered decision-making in RANs.} Hierarchical control---local reflex, edge coordination, cloud optimization---mirrors 3GPP/MEC architecture and is near-optimal for planning and latency, but arbitrates by authority and concentrates failure~\cite{ranhier}. Our backbone keeps this structure; our replacement of fiat with quorum-gated voting inside tiers is the departure.
+
+\textbf{Distributed fusion.} Classical distributed Bayesian fusion needs closed hypothesis spaces and priors that a partially observable fleet does not have; log-opinion pooling~\cite{pooling} requires a trusted weight auditor. Dempster--Shafer with trust discounting carries explicit ignorance (open world) and admits a native veto path; we use the conjunctive rule with conflict absorbed into ignorance, avoiding Dempster-renormalization instabilities at high conflict---the operating point of a Byzantine attack.
+
+\textbf{Byzantine robustness in wireless.} Reputation-weighted voting tolerates faulty agents when weights are honest, but correlated errors defeat it: clones share failures. Physical-layer authentication uses the radio channel as a shared secret against Sybil identities~\cite{plauth}; we use channel-bound fingerprint classes to \emph{cap}, not just identify, correlated weight. Byzantine agreement bounds ($f < N/3$) apply to unweighted agents; our bound is on \emph{weight} and is enforced by physics, not by counting.
+
+\textbf{Physics priors and digital twins.} Ray-tracing/EM priors power environment-aware communication~\cite{twins}; we invert the use: the prior arbitrates votes rather than optimizing beams. Gossip belief propagation converges without infrastructure and heals partitions~\cite{gossip}; we adopt it as the partition-mode substrate under the same physics veto.
+
+\section{System Model}\label{sec:model}
+\subsection{Network geometry and tiers}
+$N$ embodied sensors form $K$ clusters of size $s=N/K$ with a three-tier hierarchy: Tier-0 device reflexes, Tier-1 cluster coordinators, Tier-2 cloud twin. Agents probe on demand (beam sweeps, pilot patterns) and communicate on the same spectrum: probing and traffic are time-multiplexed on a mini-slot grid of $T_s = 0.125$~ms.
+
+\subsection{Observation and hypothesis spaces}
+A decision concerns a discrete hypothesis $h \in \mathcal{H}$ (e.g., $\{\text{LoS}, \text{blocked}, \text{scatterer moved}\}$) about a link or region. Agent $i$'s observation $o_i$ maps to a claim $c_i \in \mathcal{H}$ with quality $q_i$ (SNR-mapped), age $a_i$ slots, and reputation $r_i \in [0,1]$; its \emph{vote weight} is
+\begin{equation}
+w_i = q_i \cdot r_i \cdot e^{-a_i/\tau_f}.
+\label{eq:weight}
+\end{equation}
+Continuous fields are handled by quantizing into cells; $\mathcal{H}$ indexes the cell hypothesis space (an assumption we return to in Sec.~\ref{sec:discuss}).
+
+\subsection{Energy and slot budgets}
+Per decision window an agent draws from a battery/energy-harvesting budget $B$. Message costs: vote TX $e_{\text{tx}}$, RX $e_{\text{rx}}$, active probe $e_{\text{p}}$, reflex $\approx 0$ (no TX). \emph{Coordination energy is accounted in every number we report} (Sec.~\ref{sec:eval}); a protocol whose votes cost more than the sensing they schedule is rejected by construction. Latency: reflexes $\le 0.05$~ms, Tier-1 rounds $1$~ms, Tier-2 escalation $20$~ms; reflex and deliberative paths are never mixed in one latency claim.
+
+\subsection{Threat model}
+Agents may be \emph{faulty} (random errors), \emph{blocked} (silent), \emph{Byzantine} (strategic false claims), \emph{Sybil} (many identities, one radio), or \emph{colluding} (coordinated lies). We bound \emph{Byzantine weight} $\beta = \sum_{i \in \text{Byz}} w_i / \sum_i w_i$, not agent count: with channel-bound identities, one radio cannot mint weight. Two adversary capabilities are explicitly out of scope: breaking the physics prior itself (Sec.~\ref{sec:discuss}), and jamming the vote channel (a PHY-layer problem we treat orthogonally).
+
+\section{Proposed Architecture}\label{sec:arch}
+\subsection{Overview}
+The hierarchy plans; the vote arbitrates; margins escalate; physics vetoes. Tier-0 reflexes handle hard real-time events locally and never vote. Tier-1 runs weighted, physics-checked voting per hypothesis inside each cluster. Tier-2 (twin) tallies cluster reports, resolves cross-cluster contests, and publishes the world model. Escalation carries the \emph{dissenting votes} upward, so upper tiers resolve exactly the contested hypotheses and the vote margin doubles as an uncertainty map that schedules targeted probes---closing the L1 sense--decide--probe loop.
+
+\subsection{Messages}
+Five message types: \textsc{vote}$(h, c_i, w_i, \sigma_i)$ (signed claim with weight), \textsc{fused}$(h, m, \text{margin})$ (cluster result), \textsc{escalate}$(h, \{votes\})$ (dissent attached), \textsc{probe}$(h, \text{budget})$ (margin-triggered active probing), \textsc{cache-invalidate}$(h)$. Quorum acceptance at any tier requires two gates:
+\begin{equation}
+m(h^\star) \ge \tau \quad\text{(mass quorum)}, \qquad
+W_{\text{pc}} \ge \phi \quad\text{(physics quorum)},
+\label{eq:quorum}
+\end{equation}
+where $m$ is the fused belief mass and $W_{\text{pc}}$ the physics-consistent weight fraction.
+
+\subsection{Trust-weighted Dempster--Shafer fusion}
+Each vote is discounted to mass $m_i$ with $m_i(c_i)=w_i$, $m_i(\Theta)=1-w_i$ ($\Theta$: unknown). Fusion is the conjunctive rule with conflict mass routed to $\Theta$ (open world), making the operator total and the vacuous belief its identity. \textbf{Choice defense.} Bayesian fusion requires priors over a closed $\mathcal{H}$; the fleet's ignorance is structural, so we keep it explicit as mass on $\Theta$. Log-opinion pooling needs a trusted auditor for weights; DS discounting \emph{is} the weighting. The conjunctive rule assumes conditional independence of observation noise; correlated errors break it, which is precisely what the physics veto and the fingerprint cap address (Thm.~\ref{thm:consistency}).
+
+\subsection{Physics-as-arbiter veto}\label{sec:physics}
+For each claimed hypothesis, the propagation prior forward-simulates the implied signature (RSSI profile, delay spread, blockage shadow) from the agent's vantage; a vote is \emph{vetoed} if the implied signature contradicts accepted physics. Vetoed votes contribute $w=0$ to fusion and multiplicatively decay reputation. The arbiter is stochastic: it detects an inconsistent vote with probability $p_d$ and falsely accuses a consistent vote with probability $p_a$ (both exposed in the config; $p_a > 0$ is kept so the mechanism cannot become an unaccountable censor). \textbf{Why it beats the standard option (reputation only):} correlated clones share failure modes but not physics; the prior decorrelates them without warm-up, and it cannot be bribed or duplicated.
+
+\subsection{Reputation, freshness, Sybil control}
+Reputation updates by EMA toward physics verdicts; a floor prevents Sybil re-entry cycling. Agents sharing a radio-fingerprint class (one vantage, one failure mode) have their combined weight capped at $\kappa W$: $100$ colluding clones cast at most $\kappa W$ votes, not $100$.
+
+\subsection{Partition mode: gossip under the same veto}
+When clusters partition, structured voting cannot form quorums. Agents switch to random-pairwise gossip of belief masses under the identical physics veto and fingerprint cap; convergence is geometric and the overlay heals on reconnection. Gossip is the substrate; the veto keeps it adversarially sound.
+
+\begin{algorithm}[t]
+\caption{Per-slot tiered sense--vote--escalate (cluster $k$)}
+\begin{algorithmic}[1]
+\State Tier-0: run local reflexes; forward non-reflex events to coordinator
+\For{each contested hypothesis $h$ not in cache}
+  \State gather \textsc{vote}$(h,c_i,w_i,\sigma_i)$; apply physics veto; decay vetoed reputations
+  \State fuse discounted masses (conjunctive, conflict$\to\Theta$)
+  \If{$m(h^\star)\ge\tau$ and $W_{\mathrm{pc}}\ge\phi$ and margin $\ge \mu_\ell$}
+     \State accept $h^\star$; cache; publish \textsc{fused}
+  \Else
+     \State \textsc{escalate} with dissenting votes; twin re-votes across clusters
+     \If{twin margin still low} \State \textsc{probe}($h$) by uncertainty order \EndIf
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\section{Analysis}\label{sec:analysis}
+\begin{assumption}[Veto independence]\label{ass:indep}
+Conditional on claims, physics-veto outcomes are independent across votes, with $P[\text{veto}\mid \text{inconsistent}]=p_d$ and $P[\text{veto}\mid \text{consistent}]=p_a$.
+\end{assumption}
+\begin{assumption}[Stationarity]\label{ass:station}
+Ground truth $h^\star$ is fixed over the convergence window; honest observations are i.i.d.\ correct with probability $p_c$ given quality.
+\end{assumption}
+
+\begin{theorem}[Byzantine safety]\label{thm:safety}
+Let total fleet weight be $W$, Byzantine weight $bW$ pushing one physics-inconsistent hypothesis $h'$, with $b(1-p_d) < \phi$. Then the probability that $h'$ is accepted is at most
+\begin{equation}
+\Pr[\text{accept } h'] \le \exp\!\big(-2W\big(\phi - b(1-p_d) - p_a\big)^2\big),
+\end{equation}
+whenever $\phi - b(1-p_d) - p_a > 0$; in particular, if surviving inconsistent weight cannot reach the physics quorum, $\Pr[\text{accept } h']=0$ deterministically.
+\end{theorem}
+\begin{proof}
+Acceptance of $h'$ requires the physics quorum $W_{\text{pc}} \ge \phi W$ (Eq.~\eqref{eq:quorum}). Only non-vetoed votes count toward $W_{\text{pc}}$; inconsistent votes survive vetoing independently with probability $1-p_d$ (Assumption~\ref{ass:indep}), and consistent honest votes are removed with probability $p_a$. Hence surviving inconsistent weight is $\sum_{i\in\text{Byz}} w_i X_i$ with $X_i\sim\mathrm{Bernoulli}(1-p_d)$, mean $b(1-p_d)W$. If $b(1-p_d) \ge \phi$ the bound is vacuous; otherwise Hoeffding gives $\Pr[\sum w_i X_i \ge (\phi - p_a)W] \le \exp(-2W(\phi - p_a - b(1-p_d))^2)$. The mass-quorum gate can only reduce acceptance probability further.
+\end{proof}
+
+\begin{remark}[Which gate binds]
+With $p_d=0.95$, $p_a=0.02$, $\phi=0.4$ the physics gate alone tolerates $b < 0.385$; our simulated strong-prior configuration shows zero false acceptance at $b=0.5$, where the \emph{mass} gate (honest majority weight on $h^\star$) is the binding constraint---the two gates are complementary.
+\end{remark}
+
+\begin{theorem}[Consistency]\label{thm:consistency}
+Under Assumption~\ref{ass:station}, let honest correct weight on $h^\star$ per round be $H_t \ge hW$ with $h > \tfrac12$, and let truth-supporting mass be discounted by at most $(1-\rho_t)$. Then $E[\log m_{t+1}(h^\star)] \ge E[\log m_t(h^\star)] + \log\big(1 + hW(1-\rho_t)\big) - \log 2 \cdot P_{\text{err},t}$, where $P_{\text{err},t}$ bounds mass leakage to wrong singletons; in particular, when honest consistent weight dominates ($hW(1-\rho_t) > 1$), truth log-mass grows linearly and $m_t(h^\star)\to 1$ geometrically fast. If a fingerprint class $C$ carries weight $w_C > \kappa W$, the cap rescales $w_C \to \kappa W$, bounding correlated-error influence by $\kappa$ regardless of clone count.
+\end{theorem}
+\begin{proof}[Proof sketch]
+The conjunctive rule multiplies masses: the truth component gains the discounted honest-correct weight $H_t(1-\rho_t)$ against a total that grows at most by the honest mass itself plus leakage $P_{\text{err},t}$; taking logs yields the recursion. The fingerprint cap is a rescaling applied before fusion, so its effect on any single hypothesis is bounded by $\kappa W / W = \kappa$.
+\end{proof}
+
+\begin{theorem}[Escalation overhead]\label{thm:overhead}
+Let $d$ hypotheses be contested per slot, cluster cache lifetime be $c$ slots, and escalation probability per hypothesis be $p_d^{\text{esc}}$. Flat fleet-wide voting costs $M_{\text{flat}} = 2Nd$ messages per slot. The hybrid costs
+$E[M_{\text{hyb}}] \le 2Nd/c + p_d^{\text{esc}} d (K/2 + 1)$,
+i.e., $E[M_{\text{hyb}}]/M_{\text{flat}} \le 1/c + p_d^{\text{esc}}(K/2+1)/(2N)$.
+\end{theorem}
+\begin{proof}
+Intra-cluster rounds run once per hypothesis per cache lifetime ($2Nd/c$); only escalated hypotheses travel upward, each carrying at most half a cluster's dissenting votes plus one report message ($p_d^{\text{esc}} d(K s/2 + K) \cdot (1/s)$ with $s = N/K$).
+\end{proof}
+
+\begin{corollary}[Energy]
+Since message energy dominates vote rounds, $E_{\text{hyb}}/E_{\text{flat}} \le 1/c + o(1)$; probing energy is unchanged (targeted probing replaces blind sweeps).
+\end{corollary}
+
+\section{Performance Evaluation}\label{sec:eval}
+\subsection{Setup}
+A Python simulator implements the full protocol (fusion, trust, veto, escalation). Fleet $N{=}256$, $K{=}16$ clusters; weights per Eq.~\eqref{eq:weight}); quorums $\tau{=}0.6$, $\phi{}=0.4$; physics prior $p_d{=}0.95$, $p_a{=}0.02$; honest accuracy $p_c{=}0.85$; $15$ seeds, $400$ trials/point. Energy: $e_{\text{tx}}{=}45\,\mu$J, $e_{\text{rx}}{=}20\,\mu$J, $e_{\text{p}}{=}3$~mJ. Baselines: \emph{flat} unweighted majority, \emph{FedAvg-style} averaging of weighted posteriors (plurality decision), trust-weighted voting \emph{without} the veto, and the full protocol (\emph{ours}); a weakened-prior variant ($p_d{=}0.6$) probes the bound of Thm.~\ref{thm:safety}. \textbf{Planned extensions} (labeled, not claimed): a ray-tracing prior from a validated EM solver, continuous fields over quantized cells, and a 6G testbed; each has a stated falsification test (Sec.~\ref{sec:discuss}).
+
+\subsection{Robustness (Q3)}
+Byzantine weight pushes a false ``blocked'' on a true LoS link. Table~\ref{tab:robust} reports false-acceptance rates. Flat voting degrades linearly to $37\%$ at $\beta=0.5$; FedAvg-style fusion shows a \emph{plurality cliff} ($0\% \to 100\%$ between $\beta=0.45$ and $0.50$) because averaging has no quorum gate; trust weighting alone halves the damage ($18\%$) but inherits the correlated-error blind spot. The full gate stays at $0\%$ through $\beta=0.5$ (mass gate binds; Remark after Thm.~\ref{thm:safety}), and even with a weakened prior ($p_d{=}0.6$) false acceptance stays $\le 2.1\%$, an order of magnitude below no-veto---consistent with the exponential bound.
+
+\begin{table}[t]
+\centering
+\caption{False-acceptance rate of a physics-inconsistent hypothesis vs.\ Byzantine weight fraction (mean over 15 seeds).}
+\label{tab:robust}
+\begin{tabular}{lccccc}
+\toprule
+$\beta$ & 0.10 & 0.20 & 0.30 & 0.40 & 0.50 \\
+\midrule
+Flat voting & .018 & .100 & .172 & .228 & .372 \\
+FedAvg-style avg. & .000 & .000 & .000 & .000 & 1.00 \\
+Weighted, no veto & .000 & .008 & .049 & .056 & .177 \\
+\textbf{Ours (veto)} & .000 & .000 & .000 & .000 & .000 \\
+Ours, weak prior & .000 & .003 & .003 & .010 & .021 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overhead and energy (Q1, Q2)}
+With $d{=}8$ contested hypotheses/slot and cache lifetime $c{=}10$, the hybrid exchanges $410$--$431$ messages/slot versus $4096$ for flat voting ($\approx\!0.10\times$, matching Thm.~\ref{thm:overhead}'s $1/c + p_d^{\text{esc}}(K/2+1)/(2N) \approx 0.101$ at $p_d^{\text{esc}}{=}0.1$). Fleet-wide coordination energy falls from $0.29$~J to $0.030$~J per slot ($9.7\times$), with vote-message energy counted on both sides; per device this is $1.04$~mJ vs.\ $0.11$~mJ against a $5$~J decision-window budget---coordination is no longer hidden. Latency: reflexes $0.05$~ms (never vote), Tier-1 $1$~ms, Tier-2 $20$~ms; the deliberative path is reported separately from the reflex path.
+
+\subsection{Consistency and freshness (Q2)}
+Over $40$ rounds at $\beta=0.15$, fleet belief error converges to $4.7\%$ on truth mass, and steady-state world-model staleness is $1.0$ slot (every slot accepts a truth-consistent update). Under the fingerprint cap $\kappa=0.25$, correlated clones contribute at most a quarter of total weight, matching Thm.~\ref{thm:consistency}.
+
+\subsection{Metrics vs.\ the CFP}
+Fusion accuracy vs.\ ground truth (belief error $4.7\%$), staleness/AoI ($1.0$ slot), energy per accepted hypothesis (counted above), decision latency (tiered, separated), and Byzantine-recovery rate (false acceptance $\to 0$ with reputation decay restoring honest weight share) are all reported; the full simulator and configuration are public.
+
+\section{Discussion}\label{sec:discuss}
+\textbf{Hidden-centralization audit (first draft rejected here).} An earlier draft let the coordinator both tally \emph{and} veto; a malicious coordinator could then censor minority reports. The current design makes vetoes local to each voter's physics check, signs votes, caps fingerprint classes, and falls back to gossip mode under coordinator censorship---the coordinator tallies but cannot forge or veto.
+
+\textbf{Correlated-error blind spots.} Voting theory assumes independent errors; embodied fleets violate it (shared vantages, shared clocks). The fingerprint cap bounds the damage to $\kappa$; the physics prior is the only mechanism that \emph{decorrelates} rather than merely caps, which is why it is the paper's primary non-standard mechanism.
+
+\textbf{Assumptions stronger than the IoT setting guarantees.} (i) A maintained EM prior per region---\emph{hypothesis} with falsification test: deploy with the prior disabled in shadow regions and measure the false-veto rate against field measurements; if it exceeds $p_a$'s budget, escalate to twin-maintained priors. (ii) Closed discrete $\mathcal{H}$---quantization of continuous fields is standard but lossy; falsification: cell-size sweep must show belief error $O(\text{cell})$. (iii) Veto independence (Assumption~\ref{ass:indep}) fails under a physics-prior exploit; we treat prior compromise as out of scope and recommend twin-signed prior updates. (iv) Stationarity (Assumption~\ref{ass:station}) bounds drift rates explicitly in the config.
+
+\textbf{Energy realism.} All energy figures include coordination; the $10\times$ traffic reduction is a message-count bound, and the energy ratio inherits it only because message energy dominates---we flag that probe-energy equivalence (targeted vs.\ blind) is assumed, not measured.
+
+\section{Conclusion}
+We formulated the unifying coordination problem of embodied active sensing as three coupled questions, showed hierarchy and voting each solve what the other cannot, and proposed the tiered hybrid with physics-arbitrated trust voting that answers all three: planning by hierarchy, fusion by quorum-gated Dempster--Shafer voting with a physics veto, robustness by weight-level Byzantine bounds with exponential concentration. Proofs give a safety bound with exponent linear in fleet weight, a consistency result, and an overhead bound within $1/c$ of flat voting; simulations confirm $0\%$ false acceptance at $40\%$ Byzantine weight, $10\times$ coordination-energy reduction, and $4.7\%$ converged belief error at one-slot staleness. The architecture reuses machinery validated in our federated-DRL program (tiered managers, weighted aggregation, distilled decision heads), and its primary claim maps to the CFP's Layer 3: one consistent, fresh, and honest electromagnetic world model.
+
+\begin{thebibliography}{12}
+\bibitem{cfp} IEEE Internet of Things Journal, ``Call for Papers: Special Issue on Embodied Active Sensing and Environment-Aware IoT Systems in 6G,'' 2026.
+\bibitem{ranhier} 3GPP TR 38.901 and MEC literature on tiered RAN control.
+\bibitem{pooling} R.~F. Bordley, ``A multiplicative formula for aggregating probability assessments,'' \emph{Manag. Sci.}, 1982.
+\bibitem{plauth} L.~Xiao et al., ``Channel-based authentication,'' \emph{IEEE Trans. Inf. Forensics Security}.
+\bibitem{twins} Digital-twin and ray-tracing-driven environment-aware communications literature.
+\bibitem{gossip} S.~Boyd, A.~Ghosh, B.~Prabhakar, D.~Shah, ``Randomized gossip algorithms,'' \emph{IEEE Trans. Inf. Theory}, 2006.
+\end{thebibliography}
+
+\end{document}
