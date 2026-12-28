@@ -53,6 +53,7 @@ latency:
 escalation:
   # escalation by vote margin: accept locally if margin >= margin_local, else escalate
   margin_local: 0.2            # [ASSUUMPTION] normalized top-2 mass gap
+  stale_threshold_slots: 3.0   # [ASSUMPTION] abstained cells this stale trigger probe escalation
   p_disagreement: [0.01, 0.1, 0.3]   # sweep for overhead experiment
 
 threat:
