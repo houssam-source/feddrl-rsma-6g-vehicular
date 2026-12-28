@@ -98,6 +98,29 @@ Agents may be \emph{faulty} (random errors), \emph{blocked} (silent), \emph{Byza
 \subsection{Overview}
 The hierarchy plans; the vote arbitrates; margins escalate; physics vetoes. Tier-0 reflexes handle hard real-time events locally and never vote. Tier-1 runs weighted, physics-checked voting per hypothesis inside each cluster. Tier-2 (twin) tallies cluster reports, resolves cross-cluster contests, and publishes the world model. Escalation carries the \emph{dissenting votes} upward, so upper tiers resolve exactly the contested hypotheses and the vote margin doubles as an uncertainty map that schedules targeted probes---closing the L1 sense--decide--probe loop.
 
+\subsection{What fails in the standard candidates, and what fixes it}
+Table~\ref{tab:fixes} maps each structural defect of the two standard candidates to the
+mechanism that removes it and the evidence behind the claim; every row is backed by a
+proof, a simulation, or an explicitly labeled hypothesis (Sec.~\ref{sec:discuss}).
+
+\begin{table}[t]
+\centering
+\caption{Defects of the standard candidates, the fixing mechanism, and the evidence.}
+\label{tab:fixes}
+\begin{tabular}{p{0.30\columnwidth}p{0.30\columnwidth}p{0.30\columnwidth}}
+\toprule
+Defect & Fix & Evidence \\
+\midrule
+Fiat failure: a compromised coordinator blinds its cluster (hierarchy) & quorum-gated voting inside tiers; the coordinator tallies but cannot forge or veto & $\beta{=}0.4$: hierarchy $0.483$, never recovers; ours $0.82$, recovers in $\approx\!6$ rounds (Table~\ref{tab:bench}) \\
+Correlated errors: $100$ clones cast $100$ votes (voting) & physics-as-arbiter veto + fingerprint weight cap $\kappa$ & correlated fault: ours $0.90$ vs hierarchy $0.58$; Thm.~\ref{thm:consistency} caps influence at $\kappa$ \\
+Hidden coordination cost (flat voting is $O(N)$ per round) & escalation by vote margin + cluster caching & $0.10\times$ messages, $9.7\times$ energy (Thm.~\ref{thm:overhead} + sim.) \\
+Latency mixing: deliberative cost billed as reflex & reflex path bypasses voting; deliberative paths reported separately & reflex $0.05$~ms never votes; Tier-1 $1$~ms, Tier-2 $20$~ms \\
+Deliberative latency itself & distilled Qwen manager resolves thin margins locally & mean latency $2.2$--$3.6\times$ below the handcrafted rule, same accuracy/recovery \\
+Trust cold-start (reputation needs history) & the physics veto needs no warm-up; reputation bootstraps from physics verdicts & $0\%$ false acceptance at $\beta{=}0.5$ from round one \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Messages}
 Five message types: \textsc{vote}$(h, c_i, w_i, \sigma_i)$ (signed claim with weight), \textsc{fused}$(h, m, \text{margin})$ (cluster result), \textsc{escalate}$(h, \{votes\})$ (dissent attached), \textsc{probe}$(h, \text{budget})$ (margin-triggered active probing), \textsc{cache-invalidate}$(h)$. Quorum acceptance at any tier requires two gates:
 \begin{equation}
