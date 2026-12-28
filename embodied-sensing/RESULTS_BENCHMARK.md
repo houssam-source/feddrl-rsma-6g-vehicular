@@ -11,6 +11,7 @@ Setup: 8×8 EM map (spatially correlated LoS/blocked), 64 agents with 4×4 vanta
 | FedAvg-style averaging | 0.981 | 1.00 | 1.10 | 2087 | 1.00 | 40.0 |
 | Centralized oracle | 0.997 | 1.00 | 1.10 | 0 | 0.05 | 40.0 |
 | **Ours (physics-arbitrated)** | 0.930 | 0.93 | 1.24 | 2272 | 2.26 | 40.0 |
+| **Ours + Qwen manager (distilled)** | 0.923 | 0.93 | 1.10 | 2252 | 1.03 | 40.0 |
 
 ## Byzantine weight β = 0.2 (persistent, from round 10)
 
@@ -21,6 +22,7 @@ Setup: 8×8 EM map (spatially correlated LoS/blocked), 64 agents with 4×4 vanta
 | FedAvg-style averaging | 0.933 | 1.00 | 1.10 | 2087 | 1.00 | 1.0 |
 | Centralized oracle | 0.997 | 1.00 | 1.10 | 0 | 0.05 | 1.0 |
 | **Ours (physics-arbitrated)** | 0.892 | 0.90 | 1.28 | 2368 | 2.84 | 1.4 |
+| **Ours + Qwen manager (distilled)** | 0.888 | 0.90 | 1.11 | 2315 | 1.07 | 1.2 |
 
 ## Byzantine weight β = 0.4 (persistent, from round 10)
 
@@ -31,6 +33,7 @@ Setup: 8×8 EM map (spatially correlated LoS/blocked), 64 agents with 4×4 vanta
 | FedAvg-style averaging | 0.651 | 1.00 | 1.10 | 2087 | 1.00 | 37.6 |
 | Centralized oracle | 0.997 | 1.00 | 1.10 | 0 | 0.05 | 1.0 |
 | **Ours (physics-arbitrated)** | 0.816 | 0.85 | 1.41 | 2556 | 3.89 | 5.9 |
+| **Ours + Qwen manager (distilled)** | 0.826 | 0.85 | 1.11 | 2445 | 1.08 | 5.9 |
 
 ## Correlated fault (one fingerprint class flips, 12.5% of fleet)
 
@@ -41,6 +44,7 @@ Setup: 8×8 EM map (spatially correlated LoS/blocked), 64 agents with 4×4 vanta
 | FedAvg-style averaging | 0.964 | 1.00 | 1.10 | 2087 | 1.00 | 1.0 |
 | Centralized oracle | 0.997 | 1.00 | 1.10 | 0 | 0.05 | 1.0 |
 | **Ours (physics-arbitrated)** | 0.906 | 0.92 | 1.27 | 2327 | 2.60 | 1.0 |
+| **Ours + Qwen manager (distilled)** | 0.902 | 0.91 | 1.10 | 2291 | 1.04 | 1.7 |
 
 ## Reading
 

@@ -53,7 +53,7 @@ def main():
 
     def to_ds(rs):
         return Dataset.from_list([
-            {"prompt": build_prompt(r) + "\n<answer>",
+            {"prompt": build_prompt(r["features"]) + "\n<answer>",
              "completion": json.dumps({"action": r["oracle"]}) + "</answer>"}
             for r in rs])
 

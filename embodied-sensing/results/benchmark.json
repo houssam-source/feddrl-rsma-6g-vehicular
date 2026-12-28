@@ -16,7 +16,8 @@
     "flat",
     "fedavg",
     "oracle",
-    "ours"
+    "ours",
+    "ours_qwen"
   ],
   "results": {
     "clean": {
@@ -144,6 +145,32 @@
         "decision_latency_ms": {
           "mean": 2.2564409722222223,
           "ci95": 0.17988433700108117
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 40.0,
+          "ci95": 0.0
+        }
+      },
+      "ours_qwen": {
+        "fusion_accuracy": {
+          "mean": 0.9225520833333333,
+          "ci95": 0.013707983742587275
+        },
+        "accept_rate": {
+          "mean": 0.9271300563236048,
+          "ci95": 0.012470811663053308
+        },
+        "world_model_aoi": {
+          "mean": 1.0999479166666668,
+          "ci95": 0.13207448930257895
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2252.3612433289977,
+          "ci95": 33.40090560539622
+        },
+        "decision_latency_ms": {
+          "mean": 1.0283541213304317,
+          "ci95": 0.009894095583464697
         },
         "byzantine_recovery_rounds": {
           "mean": 40.0,
@@ -281,6 +308,32 @@
           "mean": 1.4,
           "ci95": 0.36022314072129114
         }
+      },
+      "ours_qwen": {
+        "fusion_accuracy": {
+          "mean": 0.8884895833333335,
+          "ci95": 0.01578861021066323
+        },
+        "accept_rate": {
+          "mean": 0.902168658794163,
+          "ci95": 0.01300236993199563
+        },
+        "world_model_aoi": {
+          "mean": 1.1088541666666667,
+          "ci95": 0.13033172838641333
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2314.9354301671074,
+          "ci95": 36.59512137766208
+        },
+        "decision_latency_ms": {
+          "mean": 1.067952908986175,
+          "ci95": 0.03434942202463841
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.2,
+          "ci95": 0.20242792956177433
+        }
       }
     },
     "byzantine_0.4": {
@@ -412,6 +465,32 @@
         "byzantine_recovery_rounds": {
           "mean": 5.933333333333334,
           "ci95": 4.935903426631952
+        }
+      },
+      "ours_qwen": {
+        "fusion_accuracy": {
+          "mean": 0.8260416666666667,
+          "ci95": 0.02169777187635053
+        },
+        "accept_rate": {
+          "mean": 0.8546616583461341,
+          "ci95": 0.01709265566713912
+        },
+        "world_model_aoi": {
+          "mean": 1.11234375,
+          "ci95": 0.13100089708264723
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2445.483247942858,
+          "ci95": 51.84887913279916
+        },
+        "decision_latency_ms": {
+          "mean": 1.0750233881635092,
+          "ci95": 0.03824251728749299
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 5.866666666666666,
+          "ci95": 3.500631291215491
         }
       }
     },
@@ -545,6 +624,67 @@
           "mean": 1.0,
           "ci95": 0.0
         }
+      },
+      "ours_qwen": {
+        "fusion_accuracy": {
+          "mean": 0.9018229166666669,
+          "ci95": 0.019284115392765137
+        },
+        "accept_rate": {
+          "mean": 0.9122725854454686,
+          "ci95": 0.016804643675463356
+        },
+        "world_model_aoi": {
+          "mean": 1.1027083333333332,
+          "ci95": 0.1312230220576398
+        },
+        "energy_per_hypothesis_uJ": {
+          "mean": 2290.6266431916165,
+          "ci95": 46.70446888568162
+        },
+        "decision_latency_ms": {
+          "mean": 1.0432057251664109,
+          "ci95": 0.023093124599094978
+        },
+        "byzantine_recovery_rounds": {
+          "mean": 1.7333333333333334,
+          "ci95": 1.1460988775132084
+        }
+      }
+    }
+  },
+  "manager_agreement": {
+    "accuracy": 0.9998828125,
+    "n_val": 25600,
+    "per_action": {
+      "accept": {
+        "n": 23270,
+        "acc": 1.0
+      },
+      "abstain": {
+        "n": 2276,
+        "acc": 0.9986818980667839
+      },
+      "probe": {
+        "n": 54,
+        "acc": 1.0
+      }
+    },
+    "confusion": {
+      "accept": {
+        "accept": 23270,
+        "abstain": 0,
+        "probe": 0
+      },
+      "abstain": {
+        "accept": 3,
+        "abstain": 2273,
+        "probe": 0
+      },
+      "probe": {
+        "accept": 0,
+        "abstain": 0,
+        "probe": 54
       }
     }
   }

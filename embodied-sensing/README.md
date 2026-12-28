@@ -44,6 +44,7 @@ python paper/build_preview.py            # renders paper/preview.pdf
 | Overhead (Thm. 3) | 410–431 vs 4096 messages/slot (≈0.10×); fleet energy 0.030 J vs 0.29 J per slot (9.7×) — coordination energy counted |
 | Consistency (Thm. 2) | belief error 4.7% at 40 rounds; world-model AoI 1.0 slot (steady state) |
 | **Unified benchmark (Task 4)** | all 5 metrics × 5 baselines × 4 scenarios, ground-truth EM map (`RESULTS_BENCHMARK.md`): **ours is the only method recovering from persistent β = 0.4 (≈6 rounds)**; accuracy 0.82 vs 0.65/0.25/0.48 (FedAvg/flat/hierarchy); see manuscript Table II |
+| **Learned Qwen manager** | Qwen3-0.6B QLoRA distilled from the handcrafted rule on 152,880 traces: **99.99% held-out agreement** (n = 25,600); closed loop matches handcrafted accuracy/recovery in all scenarios while cutting mean latency 2.2–3.6× (1.0–1.1 ms vs 2.3–3.9 ms); adapter + eval: `results/qwen_manager_lora/` (server), `results/manager_eval.json` |
 
 ## Status / roadmap
 
@@ -54,5 +55,6 @@ python paper/build_preview.py            # renders paper/preview.pdf
 - [ ] Ray-tracing EM prior (validated solver) replacing the stochastic stand-in — *hypothesis with falsification test, Sec. VII*
 - [ ] Continuous-field (quantized-cell) experiments
 - [x] Unified benchmark (Task 4): 5 metrics × 5 baselines × 4 scenarios on a ground-truth EM map
+- [x] Learned manager: Qwen3-0.6B QLoRA distilled from the coordination rule (99.99% agreement, closed-loop latency 2.2–3.6× lower)
 - [ ] Gossip partition-mode simulation
 - [ ] Full reference list

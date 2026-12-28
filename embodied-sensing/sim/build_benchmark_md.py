@@ -4,10 +4,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 d = json.loads((ROOT / "results" / "benchmark.json").read_text())["results"]
-METHODS = ["hierarchy", "flat", "fedavg", "oracle", "ours"]
+METHODS = ["hierarchy", "flat", "fedavg", "oracle", "ours", "ours_qwen"]
 METHOD_LABEL = {"hierarchy": "Pure hierarchy (fiat)", "flat": "Flat unweighted voting",
                 "fedavg": "FedAvg-style averaging", "oracle": "Centralized oracle",
-                "ours": "**Ours (physics-arbitrated)**"}
+                "ours": "**Ours (physics-arbitrated)**",
+                "ours_qwen": "**Ours + Qwen manager (distilled)**"}
 MET = [("fusion_accuracy", "Fusion acc.", "{:.3f}"), ("accept_rate", "Accept rate", "{:.2f}"),
        ("world_model_aoi", "World-model AoI (slots)", "{:.2f}"),
        ("energy_per_hypothesis_uJ", "Energy/hyp. (µJ)", "{:.0f}"),

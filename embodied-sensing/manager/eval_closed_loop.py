@@ -114,16 +114,26 @@ def main():
 
     cfg = load_cfg()
     tok = AutoTokenizer.from_pretrained(args.adapter)
-    base = AutoModelForCausalLM.from_pretrained(args.base, device_map="auto", dtype="auto",
-                                                max_memory={0: "20GiB", "cpu": "200GiB"},
-                                                low_cpu_mem_usage=True)
+    tok.padding_side = "left"  # decoder-only batch generation requires left padding
+    if args.device == "cpu":
+        torch.set_num_threads(args.threads)
+        base = AutoModelForCausalLM.from_pretrained(args.base, dtype=torch.bfloat16,
+                                                    low_cpu_mem_usage=True)
+    else:
+        base = AutoModelForCausalLM.from_pretrained(args.base, device_map="auto", dtype="auto",
+                                                    max_memory={0: args.gpu_mem, "cpu": "200GiB"},
+                                                    low_cpu_mem_usage=True)
     model = PeftModel.from_pretrained(base, args.adapter)
+    if args.device == "cpu":
+        model = model.to(torch.bfloat16)
     model.eval()
 
     def predict(feats_list):
         prompts = [build_prompt(f) + '\n<answer>{"action": "' for f in feats_list]
         acts = []
-        B = 64
+        B = args.batch
+        import time as _t
+        t0 = _t.time()
         for s in range(0, len(prompts), B):
             chunk = prompts[s:s + B]
             enc = tok(chunk, return_tensors="pt", padding=True, truncation=True, max_length=512).to(model.device)
@@ -132,8 +142,19 @@ def main():
                                      pad_token_id=tok.eos_token_id)
             for k in range(len(chunk)):
                 txt = tok.decode(out[k][enc["input_ids"].shape[1]:], skip_special_tokens=True)
-                m = re.search(r'"(accept|abstain|probe)"', txt)
-                acts.append(m.group(1) if m else "abstain")
+                # continuation after the forced prefix '{"action": "' is e.g. 'accept"}' --
+                # match the bare action word, not a quoted pair (the opening quote is in
+                # the prompt). Default only on truly empty/unparseable output, and log it.
+                m = re.match(r"\s*(accept|abstain|probe)", txt)
+                if m:
+                    acts.append(m.group(1))
+                else:
+                    print(f"[predict] unparsed continuation: {txt!r}", flush=True)
+                    acts.append("abstain")
+            if (s // B) % 20 == 0:
+                done = min(s + B, len(prompts))
+                rate = done / max(_t.time() - t0, 1e-9)
+                print(f"[predict] {done}/{len(prompts)} ({rate:.1f}/s)", flush=True)
         return acts
 
     def rule_policy(feats_list):
@@ -156,8 +177,8 @@ def main():
         agree[gt][1] += 1
         agree[gt][0] += int(pred == gt)
     acc_rows = [(a, agree[a][0], agree[a][1]) for a in agree]
-    total_c = sum(c for c, _ in acc_rows)
-    total_n = sum(n for _, n in acc_rows)
+    total_c = sum(c for _, c, _ in acc_rows)
+    total_n = sum(n for _, _, n in acc_rows)
     agreement = {"accuracy": total_c / max(total_n, 1), "n_val": total_n,
                  "per_action": {a: {"n": n, "acc": (c / n if n else None)} for a, c, n in acc_rows},
                  "confusion": conf}
@@ -185,6 +206,10 @@ def argparse_parser():
     p = argparse.ArgumentParser()
     p.add_argument("--adapter", default="results/qwen_manager_lora")
     p.add_argument("--base", default="Qwen/Qwen3-0.6B")
+    p.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
+    p.add_argument("--threads", type=int, default=48)
+    p.add_argument("--gpu-mem", default="20GiB")
+    p.add_argument("--batch", type=int, default=64)
     return p
 
 
