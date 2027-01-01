@@ -76,6 +76,15 @@ def section_ablations():
     return "\n".join(out)
 
 
+def _wilson(p, n, z=1.96):
+    if not n or p is None:
+        return None
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5 / d
+    return (max(0.0, c - h), min(1.0, c + h))
+
+
 def section_gates():
     gate = L("gate_v1_v2.json")
     lines = ["### V1 fusion-identity gate (dead-sink vs legacy)\n",
@@ -85,7 +94,7 @@ def section_gates():
              f"- legacy conflict->Theta residual: "
              f"**{gate['v1_residual_legacy']:.3e}** "
              f"(Phase-1 FAIL reproduced in regression test)"]
-    v2 = gate["v2_fa_by_geometry_cap"]
+    v2 = gate["v2_detail"]
     lines.append("\n### V2 line-cap exploit, Level-2 fix (beta=0.4)\n")
     lines.append("| geometry | cap OFF leaf FA | cap ON leaf FA | cap OFF "
                  "region FA | cap ON region FA | L2 hits |")
@@ -117,28 +126,37 @@ def section_s1():
 
 
 def section_s2():
-    d = L("s2_e8_regime.json")["results"]
+    d = L("s2_e8_regime.json")
+    res = d["results"]
+    rounds = d.get("rounds", 40)
     lines = ["### S2 exact-E8: weak arbiter prior, concentrated claims "
-             "(Wilson 95% CIs)\n",
+             "(Wilson 95% CIs; unified = leaf FA, flat_core = region FA)\n",
              "| system | beta | p_d | cap OFF FA [CI] | cap ON FA [CI] | "
              "verdict |",
              "|---|---|---|---|---|---|"]
     for system in ("unified", "flat_core"):
         for beta in ("0.4", "0.5"):
             for pd in ("0.5", "0.6", "0.8", "0.95"):
-                off = d.get(f"{system}|cap0|b{beta}|pd{pd}", {})
-                on = d.get(f"{system}|cap1|b{beta}|pd{pd}", {})
-                fo, fon = m(off, "line_fa_rate"), m(on, "line_fa_rate")
-                co = g(off, "line_fa_rate", "wilson95", default=None)
-                con = g(on, "line_fa_rate", "wilson95", default=None)
+                off = res.get(f"{system}|cap0|b{beta}|pd{pd}", {})
+                on = res.get(f"{system}|cap1|b{beta}|pd{pd}", {})
+                key = "line_fa_rate" if system == "unified" \
+                    else "region_fa_rate"
+
+                def val(cell):
+                    mu = m(cell, key)
+                    if mu is None:
+                        return None, "[-,-]"
+                    n = (cell.get(key, {}).get("n", 1)) * rounds
+                    ci = _wilson(mu, n)
+                    return mu, ("[%.5f, %.5f]" % ci if ci else "[-,-]")
+
+                fo, cio = val(off)
+                fon, cin = val(on)
                 verdict = ("mitigated" if fo and fon is not None
-                           and fon < fo * 0.8 else "no_gain" if fo is not None
-                           else "n/a")
-                lines.append(
-                    f"| {system} | {beta} | {pd} | {fr(fo)} "
-                    f"[{fr(co[0]) if co else '-'},{fr(co[1]) if co else '-'}] "
-                    f"| {fr(fon)} [{fr(con[0]) if con else '-'},"
-                    f"{fr(con[1]) if con else '-'}] | {verdict} |")
+                           and fon < fo * 0.8 else "no_gain"
+                           if fo is not None else "n/a")
+                lines.append(f"| {system} | {beta} | {pd} | "
+                             f"{fr(fo)} {cio} | {fr(fon)} {cin} | {verdict} |")
     return "\n".join(lines)
 
 

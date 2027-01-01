@@ -46,6 +46,10 @@ def _kl(p, q):
     return float((p * np.log(p / q)).sum())
 
 
+def _tv(p, q):
+    return 0.5 * float(np.abs(np.asarray(p, float) - np.asarray(q, float)).sum())
+
+
 class AB:
     """Ablation flags; defaults = FULL unified system (A1)."""
     def __init__(self, **kw):
@@ -181,6 +185,8 @@ class ClosedLoop:
                     vp if vp is not None else np.full(3, 1 / 3.0),
                     f_rf, f_tel])
             tp = None
+            tp_mask = None
+            sd_map = world.scatter_map()
             if self.ab.temporal and "temporal" in self.models:
                 for k, i in enumerate(delivered):
                     nn = int(i)
@@ -189,8 +195,12 @@ class ClosedLoop:
                     buf_aoi[nn] = np.roll(buf_aoi[nn], -1)
                     buf_aoi[nn, -1] = aoi_v[k]
                     buf_seen[nn] += 1.0
-                tp = self.models["temporal"].predict(
+                tp_all = self.models["temporal"].predict(
                     buf_vec[delivered], buf_aoi[delivered])
+                # warmup discipline: temporal head is trained only on FULL
+                # windows -> fall back to the per-step blend until filled
+                tp = tp_all
+                tp_mask = buf_seen[delivered] >= Lw
 
             # ---- local per-agent belief from the stack ----
             claims = np.empty(len(delivered), dtype=object)
@@ -202,8 +212,12 @@ class ClosedLoop:
                         "telemetry_impossible", "sybil_cluster_anomaly")}
             for k, i in enumerate(delivered):
                 f_rf, f_tel, vp, vis, rf, tel = bundles[int(i)]
-                if tp is not None:
-                    p = tp[k]
+                if tp is not None and tp_mask[k]:
+                    # evidence fusion: per-step blend x temporal head (0.5/0.5);
+                    # the A3 ablation removes the temporal half entirely
+                    p = 0.5 * tp[k] + 0.5 * _blend(
+                        vp, rf_implied_probs(f_rf), f_tel, self.ab.visual)
+                    p = p / p.sum()
                 else:
                     p = _blend(vp, rf_implied_probs(f_rf), f_tel,
                                self.ab.visual)
@@ -214,11 +228,18 @@ class ClosedLoop:
                     claim = self._byz_claim(rng, str(truth[int(i)]),
                                             None, strategies, last_claim,
                                             int(i), anomaly)
-                # physics violation evaluated on the FINAL claim (integrity:
-                # veto must test what was actually asserted)
-                a_phys[k] = float(np.clip(
-                    abs(sh[k] + rng.normal(0, 2.0) - EXP_SHADOW[claim])
-                    / A_PHYS_SCALE, 0.0, 1.5))
+                # physics violation on the FINAL claim, evaluated against the
+                # SAME thresholds the truth generator uses (arbiter-consistent
+                # forward model; noise keeps boundary cases stochastic)
+                nse = rng.normal(0, 2.0)
+                sd = sd_map[int(i)] + rng.normal(0, 0.05)
+                if claim == "blocked":
+                    viol = max(0.0, (10.0 - (sh[k] + nse)) / 12.0)
+                elif claim == "los":
+                    viol = max(0.0, (sh[k] + nse - 10.0) / 12.0)
+                else:
+                    viol = max(0.0, (0.5 - sd) * 2.0)
+                a_phys[k] = float(np.clip(viol, 0.0, 1.5))
                 if cross_modal_agreement(vp, f_rf, f_tel) < 0.25:
                     anomaly["cross_modal_mismatch"] += 1
                 if int(i) in prev_pos and motion_plausibility(
@@ -353,11 +374,16 @@ class ClosedLoop:
                     self.pca.k * 2 if (self.pca and self.ab.pca) else 16))
             rec["energy"].append(len(claims) * (E_TX + E_RX)
                                  + len(pushed) * E_TX + len(probe) * E_PROBE)
-            rec["consistency"].append(
-                float(np.mean([_kl(np.clip(v, 1e-12, None),
-                                   np.clip(mass[:4], 1e-12, None))
-                               for v in line_cache.values()]))
-                if line_cache else 0.0)
+            # consistency: per-line staleness (current local mass vs last
+            # pushed cache) — TV distance, a true bounded metric on sub-measures
+            if self.ab.deadsink and line_cache:
+                klv = [_tv(np.asarray(stt["mass"][:4], float),
+                           line_cache[int(l)])
+                       for l, stt in vb.lines.items()
+                       if int(l) in line_cache] if vb is not None else []
+                rec["consistency"].append(float(np.mean(klv)) if klv else 0.0)
+            else:
+                rec["consistency"].append(0.0)
             rec["truths"].append(dom_truth)
             rec["preds"].append(str(top))
             rec["accepted"].append(bool(accepted))
@@ -429,15 +455,23 @@ class ClosedLoop:
         return pushed
 
     @staticmethod
-    def _recovery(acc):
-        for start in range(12, len(acc) - 2):
-            if list(acc[start:start + 3]) and \
-                    all(a >= 0.9 for a in acc[start:start + 3]):
+    def _recovery(line_acc):
+        """First post-onset round whose 3-round mean leaf accuracy returns to
+        95% of the pre-onset baseline (PURGE-CURVE style, F4-safe)."""
+        la = np.asarray(line_acc, float)
+        if len(la) <= 15:
+            return None
+        base = la[:12].mean()
+        if base <= 0:
+            return None
+        for start in range(12, len(la) - 2):
+            if la[start:start + 3].mean() >= 0.95 * base:
                 return int(start)
         return None
 
     def _finalize(self, rec):
         acc = np.asarray(rec["acc"], float)
+        la = rec["line_acc"] if rec["line_acc"] else rec["acc"]
         return {
             "accuracy_mean": float(acc.mean()),
             "line_accuracy_mean": float(np.mean(rec["line_acc"]))
@@ -462,7 +496,7 @@ class ClosedLoop:
             "escalations": rec["escalations"],
             "abstains": rec["abstains"],
             "anomaly_flags": rec["flags"],
-            "recovery_round": self._recovery(acc),
+            "recovery_round": self._recovery(la),
             "round_latency_ms_mean": float(np.mean(rec["round_ms"])),
             "round_latency_ms_p95": float(np.percentile(rec["round_ms"], 95)),
             "feat_rows": rec["feat_rows"],

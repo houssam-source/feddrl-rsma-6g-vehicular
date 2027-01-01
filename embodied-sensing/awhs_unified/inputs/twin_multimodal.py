@@ -135,6 +135,19 @@ class TwinWorld:
                     out[k] = max(out[k], np.exp(-age / 3.0))
         return out
 
+    def scatter_map(self):
+        """Vectorized scatter energy for ALL nodes (arbiter-consistent)."""
+        out = np.zeros(self.n)
+        mid = (self.pos + self.bs) / 2.0
+        for s in self.scatterers:
+            age = self.slot - s.moved_slot
+            if age > 6:
+                continue
+            d = np.linalg.norm(mid - s.pos, axis=1)
+            e = np.exp(-age / 3.0) * (d < 60.0)
+            out = np.maximum(out, e)
+        return out
+
     # ---- modalities ------------------------------------------------------
     def rf_sample(self, i: int, rng: np.random.Generator, k_sub=16):
         d = max(float(np.linalg.norm(self.pos[i] - self.bs)), 1.0)

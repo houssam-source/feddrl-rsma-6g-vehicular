@@ -39,9 +39,10 @@ def collect_vision_data(seeds, per_round=256, rounds=6):
     for s in seeds:
         w = _train_world(s)
         rng = np.random.default_rng(1000 + s)
+        k = min(per_round, w.n)
         for _ in range(rounds):
             w.step(1.0)
-            idx = rng.choice(w.n, per_round, replace=False)
+            idx = rng.choice(w.n, k, replace=False)
             truth = w.truth(idx)
             frames, _ = w.observe(idx, rng)
             xs.append(frames)
@@ -154,7 +155,7 @@ def collect_temporal_data(vision: VisionModel, seeds, L=8, rounds=6,
                           per_node_stride=1, smoke=False):
     """Sequences of blended feature vectors labeled with per-node truth."""
     X, A, Y = [], [], []
-    n_seq = 240 if smoke else 900
+    n_seq = 600 if smoke else 1800
     for s in seeds:
         w = _train_world(s)
         rng = np.random.default_rng(2000 + s)
@@ -205,8 +206,8 @@ def train_temporal(cfg, vision: VisionModel, out_dir, seeds_train,
     xt, at, yt = (torch.as_tensor(xtr, dtype=torch.float32),
                   torch.as_tensor(atr, dtype=torch.float32),
                   torch.as_tensor(ytr))
-    bs = 128 if smoke else 256
-    epochs = 3 if smoke else 10
+    bs = 96 if smoke else 128
+    epochs = 4 if smoke else 25
     curve = []
     for ep in range(epochs):
         perm = torch.randperm(len(xt), generator=torch.Generator().manual_seed(ep))
