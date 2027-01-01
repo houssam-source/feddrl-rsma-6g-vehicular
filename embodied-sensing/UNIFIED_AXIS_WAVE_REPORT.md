@@ -129,6 +129,7 @@ _Generated programmatically by awhs_unified/eval/build_unified_report.py from re
 | Temporal causality | SETTLED | unit test: perturbed future token -> exact 0.0 change at earlier positions (tests/unified/test_blocks.py) |
 | Backward compatibility | SETTLED | python3 -m sim.verify 5/5 before and after (S5) |
 | Data provenance | PARTIAL / SCOPED | no real UAV video/RF dataset exists on the node; all results are physics-simulated digital twin; ingestion pipeline built + fixture-tested but unvalidated on field data |
+| Manager ID/OOD (A7/E6) | OPEN BLOCKER | ood cells=['ood_combo_1', 'ood_combo_2', 'ood_combo_3']; qlora_on_test={} |
 
 ## 8. Figures
 
