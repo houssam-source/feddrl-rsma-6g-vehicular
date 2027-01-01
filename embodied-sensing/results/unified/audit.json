@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "run_id": "unified-phase0-audit-20270101",
+    "timestamp_utc": "2027-01-01T06:35:00Z",
+    "code_sha256": {
+      "sim/fusion.py": "47e91eb605b35edd372fd13949ef9aa5aa1d884870f0b02a701dc9bb375da34f",
+      "sim/trust.py": "71437febeb7b10f95cece08d42d4d1e9c5f9fbab9abf238ca7fabb4c24b6dbf5",
+      "sim/world.py": "913e92918c7b742520218ed68fe12ab023fd170d605a0ecd56262f1716a995b6",
+      "sim/common.py": "1785e62f36e3f3b412b18d538819bee35105c7e2b51763120dc852ac4d6c10d3",
+      "sim/axis_wave/fusion_axis.py": "366c4107a3b337c07a8720164e33e53a46f3c69fe36f4daa95351655ce62bf47",
+      "sim/axis_wave/run_axis_wave.py": "0c0d899d4fe085b97025ef80d0011f75e64dec37fb904992381eb175a015422f",
+      "manager/finetune_qwen.py": "98092749b56b9bbb89e111e9227d3ccc3bd35759e5cdf9242474edf2ecac6a41"
+    },
+    "seed": null,
+    "n_trials": 0,
+    "hardware": "HPC node 68f5c03047bf: 144 cores, 251 GB RAM, 1x RTX 4090 24 GB (SHARED, multi-user)",
+    "cuda_available": true,
+    "versions": {
+      "python": "3.10.12",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "torch": "2.7.1+cu126"
+    },
+    "data_provenance": "committed_repo_artifact",
+    "wall_time_s": 900,
+    "assumptions": [
+      "Server has no git and no GitHub egress; the paper-ieee branch in the local mirror C:/Users/ROG/Desktop/experiements is the authoritative code copy; sync is scp-based both directions.",
+      "Offline: no pip installs permitted/possible; missing libs worked around, not assumed.",
+      "sim.verify 5/5 PASS verified at Phase 0 close; must remain 5/5 at Phase 6 (S5 gate)."
+    ]
+  },
+  "sim_verify_baseline": {
+    "result": "5/5 PASS",
+    "checks": [
+      "discount(w=0) is pure unknown",
+      "discount(w=1) is identity",
+      "conjunctive with vacuous = identity",
+      "total conflict absorbed into unknown (no division by zero)",
+      "Theorem 1: pcw < phi => rejection (200 randomized trials)"
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 24GB",
+    "driver": "570.86.16, CUDA 12.8",
+    "utilization_pct_at_audit": 98,
+    "vram_used_mib": 21270,
+    "vram_total_mib": 24564,
+    "occupants": [
+      {
+        "owner": "fasih",
+        "job": "evaluation.qwen.evaluate crosscoder SpatialMQA on qwen2.5-vl-4b (cuda:0), running since 2026, >21000 CPU-minutes",
+        "verdict": "MUST NOT be killed (other user's long job)"
+      }
+    ],
+    "houssam_gpu_processes": "none detected (llama_cpp.server runs with n_gpu_layers=0, CPU-only)",
+    "free_vram_mib_approx": 3200,
+    "qlora_0_6b_feasibility": "Marginal-now: 4-bit NF4 base (~0.5 GB) + LoRA-only grads with gradient checkpointing, batch<=2, short seq may fit ~3 GB; otherwise wait for job completion or use a time-sliced window.",
+    "decision_deferred_to": "Phase 5 (all earlier phases are CPU-only)"
+  },
+  "libraries": {
+    "present": ["numpy", "scipy", "torch", "transformers", "peft", "bitsandbytes", "matplotlib", "PIL"],
+    "missing": ["pytest", "sklearn", "torchvision", "cv2"],
+    "consequences": [
+      "Test suite uses stdlib unittest (runner-compatible with pytest if ever added).",
+      "Temperature scaling / isotonic calibration / Wilson CIs implemented in numpy (self-contained, unit-tested).",
+      "Real-video ingestion limited to PIL image sequences; mp4 decoding unavailable offline -> documented limitation in real_loaders.",
+      "CNN/ViT built from torch.nn primitives (torchvision models unavailable)."
+    ]
+  },
+  "weights_and_checkpoints": {
+    "hf_cache": [
+      "models--Qwen--Qwen3-0.6B (cached snapshot present)",
+      "models--Qwen--Qwen3-4B-AWQ",
+      "models--Qwen--Qwen3-14B (locks dir only; completeness unverified)"
+    ],
+    "existing_adapter": "~/embodied_sensing/results/qwen_manager_lora (prior Phase-0 core-paper QLoRA adapter)",
+    "gguf_local": ["qwen3.8-27b-q4_k_m.gguf", "mmproj-qwen3.8.gguf"]
+  },
+  "repo_inventory": {
+    "sim_core": ["common.py", "fusion.py", "trust.py", "world.py", "verify.py", "build_benchmark_md.py", "build_report.py", "experiments/run_benchmark.py", "experiments/run_robustness.py", "experiments/run_overhead.py", "experiments/run_consistency.py"],
+    "phase1_axis_wave": ["sim/axis_wave/{cluster,wave,fusion_axis,run_axis_wave,charts_axis,build_report}.py", "results/axis_wave/ (v0-v6.json + figs)"],
+    "manager": ["protocol.py", "finetune_qwen.py", "export_dataset.py", "eval_closed_loop.py", "merge_benchmark.py"],
+    "committed_results": ["benchmark.json", "robustness.json", "overhead.json", "consistency.json", "manager_eval.json", "manager_dataset.jsonl"],
+    "strays_noted": ["diag_v1.py (prior V1 associativity diagnosis)", "results.bak.20261229_131827/"]
+  },
+  "real_data_scan": {
+    "searched": ["~/embodied_sensing", "~ (home)", "/data", "/data/tianxian/DATA", "~/models"],
+    "/data/tianxian": "belongs to other researchers (srbt crosscoder project, VoG-main VLM repo, 164k files); no UAV video / RF / CSI / IQ / telemetry datasets found (no mp4/mat/csi/iq/h5/npz hits)",
+    "verdict": "NO real multi-modal dataset on disk -> primary track is physics-grounded Digital Twin tagged 'physics_simulated_digital_twin'; real-modality ingestion pipeline is built and unit-tested with synthetic fixtures but NOT validated on real field data (explicit limitation for the report)."
+  },
+  "disk": {
+    "root_overlay": "96% full (350 GB free) -> write all unified outputs under /data if space-sensitive; results/unified JSONs are small",
+    "data_mount": "/data 5.7 TB free"
+  },
+  "branch_workflow": {
+    "authoritative_code": "github.com/houssam-source/feddrl-rsma-6g-vehicular branch paper-ieee (local: C:/Users/ROG/Desktop/experiements, embodied-sensing/ package root)",
+    "server_runtime_copy": "~/embodied_sensing (scp sync, no git)",
+    "sync_note": "sim/axis_wave/ source (server-only until this session) was pulled into the branch on 2027-01-01."
+  }
+}
